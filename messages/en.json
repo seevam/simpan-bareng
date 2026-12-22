@@ -5,11 +5,79 @@
   },
   "Common": {
     "notHoldingMoney": "Freewheel does not hold your money.",
-    "language": "Language"
+    "language": "Language",
+    "home": "Home",
+    "profile": "Profile",
+    "signOut": "Sign out",
+    "loading": "Loading…"
   },
   "Landing": {
     "promise": "Build your bike repair fund with every ride.",
     "body": "Log your rides and earnings, set a little aside each day, and keep track of what your bike costs.",
-    "comingSoon": "Coming soon for ojol drivers in Jakarta."
+    "signUp": "Sign up free",
+    "signIn": "Already have an account? Sign in"
+  },
+  "Consent": {
+    "title": "Before you start",
+    "intro": "A quick read: this is what Freewheel records about you.",
+    "whatTitle": "What we record",
+    "what": "Your account name and email, your bike details, and the rides, earnings, savings, costs and feedback you enter. We also record when you use the app.",
+    "whyTitle": "Why",
+    "why": "To show you your records and to learn whether Freewheel helps drivers. The Freewheel team can see this data. Sign-in is handled by Clerk.",
+    "notTitle": "What we never ask for",
+    "not": "Your KTP, bank details or location.",
+    "deleteTitle": "How to delete it",
+    "delete": "Open Profile and choose Delete account. Your account and all your records are deleted.",
+    "accept": "I agree",
+    "decline": "I don't agree, sign out"
+  },
+  "Settings": {
+    "setupTitle": "Tell us about your bike",
+    "setupIntro": "You only do this once. You can change it later in Profile.",
+    "bikeModel": "Motorcycle",
+    "bikeModelHint": "Example: Honda Beat 2021",
+    "bikeType": "Type",
+    "petrol": "Petrol",
+    "electric": "Electric",
+    "odometerKm": "Current odometer (km)",
+    "odometerHint": "The number on your speedometer",
+    "goalIdr": "Repair fund goal",
+    "goalHint": "Example: 1.000.000",
+    "perRideIdr": "Set aside per ride",
+    "perRideHint": "Used to suggest how much to set aside each day",
+    "start": "Start",
+    "save": "Save changes",
+    "saved": "Changes saved."
+  },
+  "Errors": {
+    "bikeModel": "Enter the make and model, up to 60 characters.",
+    "bikeType": "Choose a type.",
+    "odometerKm": "Enter the kilometres as a whole number.",
+    "goalIdr": "Enter a goal above Rp 0.",
+    "perRideIdr": "Enter between Rp 1 and Rp 1.000.000.",
+    "check": "Check the marked fields.",
+    "connection": "Not saved yet. What you typed is still here. Check your connection and try again.",
+    "server": "Not saved yet because something went wrong. What you typed is still here. Try again shortly.",
+    "signedOut": "Your session has ended. Sign in again to continue.",
+    "retry": "Try again",
+    "working": "Saving…",
+    "signInAgain": "Sign in again"
+  },
+  "Home": {
+    "greeting": "Hello, {name}!",
+    "greetingNoName": "Hello!",
+    "ready": "Your bike is registered. The daily log is coming here soon.",
+    "goal": "Repair fund goal",
+    "perRide": "Set aside per ride"
+  },
+  "Profile": {
+    "title": "Profile",
+    "deleteTitle": "Delete account",
+    "deleteBody": "Your account and all your records are deleted permanently. This cannot be undone.",
+    "deleteStart": "Delete account",
+    "deleteConfirm": "Yes, delete permanently",
+    "deleteCancel": "Cancel",
+    "deleting": "Deleting…",
+    "deleteFailed": "Your account is not fully deleted yet. Check your connection and try again."
   }
 }

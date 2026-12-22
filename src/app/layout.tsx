@@ -1,3 +1,6 @@
+import { enUS } from '@clerk/localizations/en-US'
+import { idID } from '@clerk/localizations/id-ID'
+import { ClerkProvider } from '@clerk/nextjs'
 import type { Metadata, Viewport } from 'next'
 import { Plus_Jakarta_Sans } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
@@ -14,10 +17,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale()
   return (
-    <html lang={await getLocale()} className={jakarta.variable}>
+    <html lang={locale} className={jakarta.variable}>
       <body className="font-sans antialiased">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <ClerkProvider
+          localization={locale === 'id' ? idID : enUS}
+          appearance={{ variables: { colorPrimary: '#0f3d2e' } }}
+          afterSignOutUrl="/"
+        >
+          <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        </ClerkProvider>
       </body>
     </html>
   )

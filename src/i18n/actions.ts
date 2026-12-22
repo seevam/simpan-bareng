@@ -1,6 +1,8 @@
 'use server'
 
+import { auth } from '@clerk/nextjs/server'
 import { cookies } from 'next/headers'
+import { getDb } from '@/lib/db'
 import { isLocale, LOCALE_COOKIE } from './config'
 
 export async function setLocale(formData: FormData) {
@@ -11,4 +13,6 @@ export async function setLocale(formData: FormData) {
     maxAge: 60 * 60 * 24 * 365,
     sameSite: 'lax',
   })
+  const { userId: clerkId } = await auth()
+  if (clerkId) await getDb().user.updateMany({ where: { clerkId }, data: { language: locale } })
 }

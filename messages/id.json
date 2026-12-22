@@ -5,11 +5,79 @@
   },
   "Common": {
     "notHoldingMoney": "Freewheel tidak menyimpan uangmu.",
-    "language": "Bahasa"
+    "language": "Bahasa",
+    "home": "Beranda",
+    "profile": "Profil",
+    "signOut": "Keluar",
+    "loading": "Memuat…"
   },
   "Landing": {
     "promise": "Siapkan dana servis motor dari setiap order.",
     "body": "Catat order dan penghasilanmu, sisihkan sedikit setiap hari, dan pantau biaya motormu.",
-    "comingSoon": "Segera hadir untuk pengemudi ojol di Jakarta."
+    "signUp": "Daftar gratis",
+    "signIn": "Sudah punya akun? Masuk"
+  },
+  "Consent": {
+    "title": "Sebelum mulai",
+    "intro": "Baca sebentar: ini data yang Freewheel catat tentangmu.",
+    "whatTitle": "Yang kami catat",
+    "what": "Nama dan email akunmu, data motor, serta order, penghasilan, tabungan, biaya, dan masukan yang kamu isi. Kami juga mencatat kapan kamu memakai aplikasi.",
+    "whyTitle": "Untuk apa",
+    "why": "Untuk menampilkan catatanmu dan mengetahui apakah Freewheel berguna bagi pengemudi. Tim Freewheel bisa melihat data ini. Layanan masuk akun kami dikelola oleh Clerk.",
+    "notTitle": "Yang tidak kami minta",
+    "not": "KTP, data rekening bank, atau lokasimu.",
+    "deleteTitle": "Cara menghapus",
+    "delete": "Buka Profil, lalu pilih Hapus akun. Akun dan semua catatanmu akan dihapus.",
+    "accept": "Saya setuju",
+    "decline": "Tidak setuju, keluar"
+  },
+  "Settings": {
+    "setupTitle": "Kenalan dengan motormu",
+    "setupIntro": "Cukup sekali isi. Semua bisa diubah nanti di Profil.",
+    "bikeModel": "Motor",
+    "bikeModelHint": "Contoh: Honda Beat 2021",
+    "bikeType": "Jenis motor",
+    "petrol": "Bensin",
+    "electric": "Listrik",
+    "odometerKm": "Kilometer saat ini",
+    "odometerHint": "Lihat angka di spidometer",
+    "goalIdr": "Target dana servis",
+    "goalHint": "Contoh: 1.000.000",
+    "perRideIdr": "Sisihkan per order",
+    "perRideHint": "Dipakai untuk menyarankan jumlah yang disisihkan setiap hari",
+    "start": "Mulai",
+    "save": "Simpan perubahan",
+    "saved": "Perubahan tersimpan."
+  },
+  "Errors": {
+    "bikeModel": "Isi merek dan tipe motor, maksimal 60 huruf.",
+    "bikeType": "Pilih jenis motor.",
+    "odometerKm": "Isi angka kilometer, tanpa koma desimal.",
+    "goalIdr": "Isi target lebih dari Rp 0.",
+    "perRideIdr": "Isi antara Rp 1 dan Rp 1.000.000.",
+    "check": "Periksa lagi isian yang ditandai.",
+    "connection": "Belum tersimpan. Isianmu masih ada. Periksa koneksi, lalu coba lagi.",
+    "server": "Belum tersimpan karena ada gangguan. Isianmu masih ada. Coba lagi sebentar.",
+    "signedOut": "Sesi masukmu berakhir. Masuk lagi untuk melanjutkan.",
+    "retry": "Coba lagi",
+    "working": "Menyimpan…",
+    "signInAgain": "Masuk lagi"
+  },
+  "Home": {
+    "greeting": "Halo, {name}!",
+    "greetingNoName": "Halo!",
+    "ready": "Motormu sudah terdaftar. Catatan harian segera hadir di sini.",
+    "goal": "Target dana servis",
+    "perRide": "Sisihkan per order"
+  },
+  "Profile": {
+    "title": "Profil",
+    "deleteTitle": "Hapus akun",
+    "deleteBody": "Akun dan semua catatanmu akan dihapus permanen. Ini tidak bisa dibatalkan.",
+    "deleteStart": "Hapus akun",
+    "deleteConfirm": "Ya, hapus permanen",
+    "deleteCancel": "Batal",
+    "deleting": "Menghapus…",
+    "deleteFailed": "Akunmu belum terhapus sepenuhnya. Periksa koneksi, lalu coba lagi."
   }
 }

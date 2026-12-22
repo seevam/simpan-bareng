@@ -1,7 +1,9 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
-const resolve = { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } }
+const path = (file: string) => fileURLToPath(new URL(file, import.meta.url))
+// `server-only` throws outside a Next.js server build, so tests swap in an empty module.
+const resolve = { alias: { '@': path('./src'), 'server-only': path('./tests/support/empty.ts') } }
 
 export default defineConfig({
   test: {

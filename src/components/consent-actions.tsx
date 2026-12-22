@@ -1,0 +1,34 @@
+'use client'
+
+import { useTranslations } from 'next-intl'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+import { useSend } from '@/lib/use-send'
+import { SignOutButton } from './sign-out-button'
+
+export function ConsentActions() {
+  const t = useTranslations('Consent')
+  const errors = useTranslations('Errors')
+  const router = useRouter()
+  const { sending, send } = useSend()
+  const [failure, setFailure] = useState<'connection' | 'server' | 'signedOut' | null>(null)
+
+  async function accept() {
+    setFailure(null)
+    const result = await send('POST', '/api/consent')
+    if (result.ok) router.refresh()
+    else setFailure(result.reason === 'invalid' ? 'server' : result.reason)
+  }
+
+  return (
+    <div className="grid gap-3">
+      <p aria-live="polite" className="text-sm font-semibold text-danger empty:hidden">
+        {failure && errors(failure)}
+      </p>
+      <button type="button" className="btn btn-primary" disabled={sending} onClick={accept}>
+        {sending ? errors('working') : failure ? errors('retry') : t('accept')}
+      </button>
+      <SignOutButton>{t('decline')}</SignOutButton>
+    </div>
+  )
+}

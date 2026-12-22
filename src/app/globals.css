@@ -11,10 +11,32 @@
   --color-ink: #14211b;
   --color-muted: #5d6b64;
   --color-line: #e2e8e4;
+  --color-danger: #9f1239;
 }
 
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  .btn {
+    @apply flex min-h-12 w-full items-center justify-center rounded-2xl px-4 text-center font-bold disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-forest text-white;
+  }
+  .btn-quiet {
+    @apply bg-forest-soft text-forest;
+  }
+  .btn-danger {
+    @apply bg-danger text-white;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-white p-4;
+  }
+  .field {
+    @apply min-h-12 w-full rounded-xl border border-line bg-white px-3 text-base aria-invalid:border-danger;
+  }
 }
