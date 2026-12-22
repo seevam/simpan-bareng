@@ -1,50 +1,36 @@
-# Simpan Bareng
+# Freewheel
 
-Web application for Indonesian ojol drivers: record personal savings, care for a motorcycle, and progress through XP, levels, and Gears.
+Mobile-first web app where Jakarta ojol drivers record repair savings, earnings and bike costs. It records money but never holds or moves it.
 
-**Save consistently. Maintain your motorcycle. Upgrade your journey. Break the Chainlock.**
+Next.js, TypeScript, Tailwind, Postgres with Prisma, next-intl. Clerk sign-in arrives in step 2.
 
-Simpan Bareng does not hold, transfer, or invest money. Every savings balance is a self-reported record kept by the driver.
-
-## Requirements
-
-- Node.js 22 or newer
+`prototype/` holds the earlier Simpan Bareng app for reference only. Do not deploy it: it creates accounts with published passwords.
 
 ## Setup
 
+Needs Node.js 22.12 or newer and Postgres.
+
 ```bash
 npm install
-npm run dev
+cp .env.example .env   # then edit the database URLs
+npm run db:deploy      # create the tables
+npm run dev            # http://localhost:3000
 ```
 
-Open [http://localhost:5173](http://localhost:5173). The API runs on port 8787 and Vite proxies `/api`.
-
-## Demo accounts
-
-| Role | Username | Password |
-| --- | --- | --- |
-| Driver | `budi` | `ojol123` |
-| Admin | `admin` | `admin123` |
-
-The login screen has **Demo Driver** and **Demo Admin** buttons that fill these accounts.
-
-## Production
+## Checks
 
 ```bash
+npm run lint
+npm run typecheck
+npm test               # unit tests, no database needed
+npm run test:db        # wipes the database in TEST_DATABASE_URL
 npm run build
-npm start
 ```
 
-Then open [http://localhost:8787](http://localhost:8787). Set `PORT` to change the port. The SQLite file is created at `data/simpan-bareng.sqlite`.
+## Conventions
 
-## Tests
-
-```bash
-npm test
-```
-
-Tests cover savings progress, suggested daily and weekly contributions, net earnings without double-counting savings, level ranks, duplicate quest rewards, and daily reward caps.
-
-## Bahasa Indonesia
-
-Antarmuka default memakai Bahasa Indonesia. Tombol **EN** mengganti bahasa. Format uang memakai Rupiah, misalnya `Rp 300.000`.
+- Money is whole rupiah in integers. Format and parse it with `src/lib/money.ts`.
+- Dates are Asia/Jakarta days written `YYYY-MM-DD`. Use `src/lib/dates.ts`, never `new Date()` arithmetic.
+- The savings balance is calculated from `savings_entries`, never stored.
+- All text lives in `messages/id.json` and `messages/en.json`. Say "recorded" or "set aside", never "deposit" or "withdraw".
+- Migrations contain CHECK constraints that Prisma does not know about. Read the generated SQL before committing it.

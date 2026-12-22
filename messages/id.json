@@ -1,0 +1,15 @@
+{
+  "Meta": {
+    "title": "Freewheel",
+    "description": "Catat tabungan servis, penghasilan, dan biaya motormu."
+  },
+  "Common": {
+    "notHoldingMoney": "Freewheel tidak menyimpan uangmu.",
+    "language": "Bahasa"
+  },
+  "Landing": {
+    "promise": "Siapkan dana servis motor dari setiap order.",
+    "body": "Catat order dan penghasilanmu, sisihkan sedikit setiap hari, dan pantau biaya motormu.",
+    "comingSoon": "Segera hadir untuk pengemudi ojol di Jakarta."
+  }
+}

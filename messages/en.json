@@ -1,0 +1,15 @@
+{
+  "Meta": {
+    "title": "Freewheel",
+    "description": "Track your repair savings, earnings and bike costs."
+  },
+  "Common": {
+    "notHoldingMoney": "Freewheel does not hold your money.",
+    "language": "Language"
+  },
+  "Landing": {
+    "promise": "Build your bike repair fund with every ride.",
+    "body": "Log your rides and earnings, set a little aside each day, and keep track of what your bike costs.",
+    "comingSoon": "Coming soon for ojol drivers in Jakarta."
+  }
+}
