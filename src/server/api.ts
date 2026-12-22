@@ -1,4 +1,5 @@
 import 'server-only'
+import { EntryNotFound, InsufficientBalance } from './savings'
 import { getUser } from './session'
 
 type ApiUser = NonNullable<Awaited<ReturnType<typeof getUser>>>
@@ -16,4 +17,17 @@ export async function withUser(handler: (user: ApiUser) => Promise<Response>): P
 /** As withUser, but answers 403 until the driver has accepted the consent note. */
 export async function withConsent(handler: (user: ApiUser) => Promise<Response>): Promise<Response> {
   return withUser(async (user) => (user.consentedAt ? handler(user) : apiError(403, 'consent_required')))
+}
+
+/** Runs a change to the savings and turns its known failures into answers. */
+export async function answerSavings(change: () => Promise<object>): Promise<Response> {
+  try {
+    return Response.json(await change())
+  } catch (error) {
+    if (error instanceof InsufficientBalance) {
+      return apiError(409, 'insufficient_balance', { shortfallIdr: error.shortfallIdr })
+    }
+    if (error instanceof EntryNotFound) return apiError(404, 'not_found')
+    throw error
+  }
 }

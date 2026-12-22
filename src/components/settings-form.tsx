@@ -1,14 +1,13 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
 import { DEFAULT_PER_RIDE_IDR, formatWholeNumber, parseIdr, parseWholeNumber } from '@/lib/money'
 import { bikeTypes, checkSettings, type SettingsField, type SettingsInput } from '@/lib/settings'
-import { useSend } from '@/lib/use-send'
-
-type Failure = 'connection' | 'server' | 'signedOut' | 'check'
+import { generalFailure, useSend, type GeneralFailure } from '@/lib/use-send'
+import { Field } from './field'
+import { SubmitArea } from './submit-area'
 
 /** Used once at setup (no `initial`) and again in the profile. */
 export function SettingsForm({ initial }: { initial?: SettingsInput }) {
@@ -26,7 +25,7 @@ export function SettingsForm({ initial }: { initial?: SettingsInput }) {
     perRideIdr: formatWholeNumber(initial?.perRideIdr ?? DEFAULT_PER_RIDE_IDR),
   })
   const [badFields, setBadFields] = useState<string[]>([])
-  const [failure, setFailure] = useState<Failure | null>(null)
+  const [failure, setFailure] = useState<GeneralFailure | 'check' | null>(null)
   const [saved, setSaved] = useState(false)
 
   function change(field: SettingsField, value: string) {
@@ -60,45 +59,28 @@ export function SettingsForm({ initial }: { initial?: SettingsInput }) {
       setBadFields(result.fields)
       setFailure('check')
     } else {
-      setFailure(result.reason)
+      setFailure(generalFailure(result))
     }
   }
 
-  function textField(field: Exclude<SettingsField, 'bikeType'>, hint: string, options?: { prefix?: string }) {
-    const bad = badFields.includes(field)
-    const numeric = field !== 'bikeModel'
+  function field(name: Exclude<SettingsField, 'bikeType'>, hint: string, prefix?: string) {
     return (
-      <div className="grid gap-1.5">
-        <label htmlFor={field} className="text-sm font-semibold">
-          {t(field)}
-        </label>
-        <div className="flex items-center gap-2">
-          {options?.prefix && <span className="font-semibold text-muted">{options.prefix}</span>}
-          <input
-            id={field}
-            className="field"
-            value={values[field]}
-            onChange={(event) => change(field, event.target.value)}
-            onBlur={() => {
-              const number = numeric ? parseIdr(values[field]) : null
-              if (number !== null) setValues((current) => ({ ...current, [field]: formatWholeNumber(number) }))
-            }}
-            inputMode={numeric ? 'numeric' : 'text'}
-            autoComplete="off"
-            aria-invalid={bad}
-            aria-describedby={`${field}-hint`}
-          />
-        </div>
-        <p id={`${field}-hint`} className={`text-sm ${bad ? 'text-danger' : 'text-muted'}`}>
-          {bad ? errors(field) : hint}
-        </p>
-      </div>
+      <Field
+        id={name}
+        label={t(name)}
+        hint={hint}
+        error={badFields.includes(name) ? errors(name) : undefined}
+        prefix={prefix}
+        numeric={name !== 'bikeModel'}
+        value={values[name]}
+        onChange={(value) => change(name, value)}
+      />
     )
   }
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-5">
-      {textField('bikeModel', t('bikeModelHint'))}
+      {field('bikeModel', t('bikeModelHint'))}
       <fieldset className="grid gap-1.5">
         <legend className="mb-1.5 text-sm font-semibold">{t('bikeType')}</legend>
         <div className="grid grid-cols-2 gap-2">
@@ -120,27 +102,16 @@ export function SettingsForm({ initial }: { initial?: SettingsInput }) {
           ))}
         </div>
       </fieldset>
-      {textField('odometerKm', t('odometerHint'))}
-      {textField('goalIdr', t('goalHint'), { prefix: 'Rp' })}
-      {textField('perRideIdr', t('perRideHint'), { prefix: 'Rp' })}
+      {field('odometerKm', t('odometerHint'))}
+      {field('goalIdr', t('goalHint'), 'Rp')}
+      {field('perRideIdr', t('perRideHint'), 'Rp')}
 
-      <div aria-live="polite">
-        {failure && <p className="text-sm font-semibold text-danger">{errors(failure)}</p>}
-        {saved && <p className="text-sm font-semibold text-forest">{t('saved')}</p>}
-      </div>
-      {failure === 'signedOut' ? (
-        <Link href="/sign-in" className="btn btn-primary">
-          {errors('signInAgain')}
-        </Link>
-      ) : (
-        <button className="btn btn-primary" disabled={sending}>
-          {sending
-            ? errors('working')
-            : failure === 'connection' || failure === 'server'
-              ? errors('retry')
-              : t(initial ? 'save' : 'start')}
-        </button>
-      )}
+      <SubmitArea
+        sending={sending}
+        failure={failure}
+        message={saved ? t('saved') : undefined}
+        label={t(initial ? 'save' : 'start')}
+      />
     </form>
   )
 }

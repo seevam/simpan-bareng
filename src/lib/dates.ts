@@ -48,3 +48,8 @@ export function weekOf(day: IsoDate): { start: IsoDate; end: IsoDate } {
 export function canLogFor(day: string, today: IsoDate = todayInJakarta()): boolean {
   return isIsoDate(day) && day <= today && day >= addDays(today, -LOG_BACKFILL_DAYS)
 }
+
+/** The days a driver can log, newest first. */
+export function loggableDays(today: IsoDate = todayInJakarta()): IsoDate[] {
+  return Array.from({ length: LOG_BACKFILL_DAYS + 1 }, (_, ago) => addDays(today, -ago))
+}

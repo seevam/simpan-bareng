@@ -42,6 +42,6 @@ npm run build
 - Send changes from the browser with `useSend`, and keep what the driver typed when it fails.
 - Money is whole rupiah in integers. Format and parse it with `src/lib/money.ts`.
 - Dates are Asia/Jakarta days written `YYYY-MM-DD`. Use `src/lib/dates.ts`, never `new Date()` arithmetic.
-- The savings balance is calculated from `savings_entries`, never stored.
+- The savings balance is calculated from `savings_entries`, never stored. Every write to that table goes through `changeSavings` in `src/server/savings.ts`, which locks the driver and rejects a balance below zero.
 - All text lives in `messages/id.json` and `messages/en.json`. Say "recorded" or "set aside", never "deposit" or "withdraw".
 - Migrations contain CHECK constraints that Prisma does not know about. Read the generated SQL before committing it.

@@ -1,33 +1,32 @@
 import { getTranslations } from 'next-intl/server'
 import Link from 'next/link'
+import { FundSummary } from '@/components/fund-summary'
 import { Screen } from '@/components/screen'
-import { formatIdr } from '@/lib/money'
+import { toDbDate, todayInJakarta } from '@/lib/dates'
+import { getDb } from '@/lib/db'
+import { getBalance } from '@/server/savings'
 import { requireDriver } from '@/server/session'
 
-// The repair fund, weekly totals and "Log today" button arrive with steps 3 to 5.
+// This week's earnings against bike costs arrive with step 5.
 export default async function HomePage() {
-  const { name, settings } = await requireDriver()
+  const { id: userId, name, settings } = await requireDriver()
+  const db = getDb()
+  const [balanceIdr, logCount, todaysLog] = await Promise.all([
+    getBalance(db, userId),
+    db.dailyLog.count({ where: { userId } }),
+    db.dailyLog.findUnique({ where: { userId_logDate: { userId, logDate: toDbDate(todayInJakarta()) } } }),
+  ])
   const t = await getTranslations('Home')
-  const common = await getTranslations('Common')
   return (
-    <Screen>
+    <Screen nav>
       <h1 className="text-2xl font-extrabold break-words text-forest">
         {name ? t('greeting', { name }) : t('greetingNoName')}
       </h1>
-      <p>{t('ready')}</p>
-      <dl className="card grid gap-3">
-        <div>
-          <dt className="text-sm text-muted">{t('goal')}</dt>
-          <dd className="text-xl font-bold">{formatIdr(settings.goalIdr)}</dd>
-        </div>
-        <div>
-          <dt className="text-sm text-muted">{t('perRide')}</dt>
-          <dd className="text-xl font-bold">{formatIdr(settings.perRideIdr)}</dd>
-        </div>
-      </dl>
-      <Link href="/profile" className="btn btn-quiet">
-        {common('profile')}
+      {logCount === 0 && <p>{t('firstLog')}</p>}
+      <Link href="/log" className={`btn ${todaysLog ? 'btn-quiet' : 'btn-primary'}`}>
+        {t(todaysLog ? 'editToday' : 'logToday')}
       </Link>
+      {(logCount > 0 || balanceIdr > 0) && <FundSummary balanceIdr={balanceIdr} goalIdr={settings.goalIdr} />}
     </Screen>
   )
 }

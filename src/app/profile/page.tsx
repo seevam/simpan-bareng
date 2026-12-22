@@ -1,5 +1,4 @@
 import { getTranslations } from 'next-intl/server'
-import Link from 'next/link'
 import { DeleteAccount } from '@/components/delete-account'
 import { Screen } from '@/components/screen'
 import { SettingsForm } from '@/components/settings-form'
@@ -11,13 +10,8 @@ export default async function ProfilePage() {
   const t = await getTranslations('Profile')
   const common = await getTranslations('Common')
   return (
-    <Screen>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-extrabold text-forest">{t('title')}</h1>
-        <Link href="/home" className="flex min-h-11 items-center font-semibold text-forest">
-          {common('home')}
-        </Link>
-      </div>
+    <Screen nav>
+      <h1 className="text-2xl font-extrabold text-forest">{t('title')}</h1>
       <SettingsForm
         initial={{
           bikeModel: settings.bikeModel,

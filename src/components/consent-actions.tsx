@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { useSend } from '@/lib/use-send'
+import { generalFailure, useSend, type GeneralFailure } from '@/lib/use-send'
 import { SignOutButton } from './sign-out-button'
 
 export function ConsentActions() {
@@ -11,13 +11,13 @@ export function ConsentActions() {
   const errors = useTranslations('Errors')
   const router = useRouter()
   const { sending, send } = useSend()
-  const [failure, setFailure] = useState<'connection' | 'server' | 'signedOut' | null>(null)
+  const [failure, setFailure] = useState<GeneralFailure | null>(null)
 
   async function accept() {
     setFailure(null)
     const result = await send('POST', '/api/consent')
     if (result.ok) router.refresh()
-    else setFailure(result.reason === 'invalid' ? 'server' : result.reason)
+    else setFailure(generalFailure(result))
   }
 
   return (
