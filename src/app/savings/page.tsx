@@ -1,6 +1,6 @@
 import { getFormatter, getTranslations } from 'next-intl/server'
 import Link from 'next/link'
-import { DeleteEntry } from '@/components/delete-entry'
+import { DeleteRecord } from '@/components/delete-record'
 import { EntryActions } from '@/components/entry-form'
 import { FundSummary } from '@/components/fund-summary'
 import { GoalReached } from '@/components/goal-reached'
@@ -60,11 +60,17 @@ export default async function SavingsPage({ searchParams }: { searchParams: Prom
               : entry.expenseId
                 ? t('fromExpense')
                 : t(entry.type === 'add' ? 'manualAdd' : 'manualUse')
+            // A log more than 7 days old can no longer be changed, so it gets no link.
+            const link = entry.expenseId
+              ? `/expenses/${entry.expenseId}`
+              : entry.dailyLogId && canLogFor(day, today)
+                ? `/log?date=${day}`
+                : null
             return (
               <li key={entry.id} className="card grid gap-1 py-3">
                 <div className="flex items-baseline justify-between gap-3">
-                  {entry.dailyLogId && canLogFor(day, today) ? (
-                    <Link href={`/log?date=${day}`} className="font-semibold underline">
+                  {link ? (
+                    <Link href={link} className="font-semibold underline">
                       {source}
                     </Link>
                   ) : (
@@ -77,7 +83,7 @@ export default async function SavingsPage({ searchParams }: { searchParams: Prom
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-x-3">
                   <span className="text-sm text-muted">{format.dateTime(entry.entryDate, { dateStyle: 'medium' })}</span>
-                  {manual && <DeleteEntry id={entry.id} />}
+                  {manual && <DeleteRecord path={`/api/savings/${entry.id}`} question={t('confirmDelete')} />}
                 </div>
               </li>
             )

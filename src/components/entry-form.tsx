@@ -3,11 +3,12 @@
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
-import { addDays, type IsoDate } from '@/lib/dates'
+import type { IsoDate } from '@/lib/dates'
 import { formatIdr, parseIdr } from '@/lib/money'
 import { newId } from '@/lib/new-id'
-import { checkSavingsEntry, ENTRY_BACKFILL_DAYS } from '@/lib/savings'
+import { checkSavingsEntry } from '@/lib/savings'
 import { generalFailure, useSend, type GeneralFailure } from '@/lib/use-send'
+import { DateField } from './date-field'
 import { Field } from './field'
 import { SubmitArea } from './submit-area'
 
@@ -33,6 +34,7 @@ export function EntryActions({ balanceIdr, today }: { balanceIdr: number; today:
 function EntryForm(props: { type: EntryType; balanceIdr: number; today: IsoDate; onClose: () => void }) {
   const { type, balanceIdr, today, onClose } = props
   const t = useTranslations('Savings')
+  const common = useTranslations('Common')
   const errors = useTranslations('Errors')
   const router = useRouter()
   const { sending, send } = useSend()
@@ -82,6 +84,7 @@ function EntryForm(props: { type: EntryType; balanceIdr: number; today: IsoDate;
   return (
     <form onSubmit={submit} noValidate className="card grid gap-4">
       <h2 className="text-lg font-extrabold text-forest">{t(type)}</h2>
+      {type === 'use' && <p className="text-sm">{t('useElsewhere')}</p>}
       <Field
         id="amountIdr"
         label={t('amountIdr')}
@@ -95,28 +98,20 @@ function EntryForm(props: { type: EntryType; balanceIdr: number; today: IsoDate;
           setFieldErrors((current) => ({ ...current, amountIdr: undefined }))
         }}
       />
-      <div className="grid gap-1.5">
-        <label htmlFor="entryDate" className="text-sm font-semibold">
-          {t('entryDate')}
-        </label>
-        <input
-          id="entryDate"
-          type="date"
-          className="field"
-          min={addDays(today, -ENTRY_BACKFILL_DAYS)}
-          max={today}
-          value={entryDate}
-          onChange={(event) => {
-            setEntryDate(event.target.value)
-            setFieldErrors((current) => ({ ...current, entryDate: undefined }))
-          }}
-          aria-invalid={fieldErrors.entryDate !== undefined}
-        />
-        {fieldErrors.entryDate && <p className="text-sm text-danger">{fieldErrors.entryDate}</p>}
-      </div>
+      <DateField
+        id="entryDate"
+        label={t('entryDate')}
+        error={fieldErrors.entryDate}
+        today={today}
+        value={entryDate}
+        onChange={(value) => {
+          setEntryDate(value)
+          setFieldErrors((current) => ({ ...current, entryDate: undefined }))
+        }}
+      />
       <SubmitArea sending={sending} failure={failure} label={t('save')} />
       <button type="button" className="btn btn-quiet" disabled={sending} onClick={close}>
-        {t('cancel')}
+        {common('cancel')}
       </button>
     </form>
   )

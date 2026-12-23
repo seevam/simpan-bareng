@@ -1,5 +1,5 @@
+import { isUuid } from '@/lib/check'
 import { getDb } from '@/lib/db'
-import { isUuid } from '@/lib/savings'
 import { answerSavings, apiError, withConsent } from '@/server/api'
 import { deleteManualEntry } from '@/server/savings'
 

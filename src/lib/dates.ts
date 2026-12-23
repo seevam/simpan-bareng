@@ -4,6 +4,8 @@ export type IsoDate = string
 export const TIME_ZONE = 'Asia/Jakarta'
 /** Drivers can fill in today and this many days before it. */
 export const LOG_BACKFILL_DAYS = 7
+/** How far back a driver can date an expense, or money added or used by hand. */
+export const RECORD_BACKFILL_DAYS = 365
 
 const jakartaDay = new Intl.DateTimeFormat('en-CA', {
   timeZone: TIME_ZONE,
@@ -52,4 +54,23 @@ export function canLogFor(day: string, today: IsoDate = todayInJakarta()): boole
 /** The days a driver can log, newest first. */
 export function loggableDays(today: IsoDate = todayInJakarta()): IsoDate[] {
   return Array.from({ length: LOG_BACKFILL_DAYS + 1 }, (_, ago) => addDays(today, -ago))
+}
+
+export function canRecordFor(day: unknown, today: IsoDate = todayInJakarta()): day is IsoDate {
+  return typeof day === 'string' && isIsoDate(day) && day <= today && day >= addDays(today, -RECORD_BACKFILL_DAYS)
+}
+
+/** A calendar month, written YYYY-MM. */
+export function monthOf(day: IsoDate): string {
+  return day.slice(0, 7)
+}
+
+export function isMonth(value: string): boolean {
+  return /^2\d{3}-\d{2}$/.test(value) && isIsoDate(`${value}-01`)
+}
+
+export function addMonths(month: string, months: number): string {
+  const date = toDbDate(`${month}-01`)
+  date.setUTCMonth(date.getUTCMonth() + months)
+  return monthOf(fromDbDate(date))
 }

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { isUuid } from '@/lib/check'
 import { loggableDays } from '@/lib/dates'
 import { newId } from '@/lib/new-id'
-import { checkDailyLog, checkSavingsEntry, goalPercent, isUuid } from '@/lib/savings'
+import { checkDailyLog, checkSavingsEntry, goalPercent } from '@/lib/savings'
 
 const today = '2026-12-22'
 const entry = { id: '0b0e8a52-5c1c-4d55-9d53-0d6b8a3e1f11', type: 'add', amountIdr: 20_000, entryDate: today }

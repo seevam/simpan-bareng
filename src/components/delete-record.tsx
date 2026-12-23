@@ -5,8 +5,16 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { generalFailure, useSend } from '@/lib/use-send'
 
-export function DeleteEntry({ id }: { id: string }) {
-  const t = useTranslations('Savings')
+type Props = {
+  /** The API path of the record. */
+  path: string
+  question: string
+  /** Where to go afterwards. Stays on the page if left out. */
+  next?: string
+}
+
+export function DeleteRecord({ path, question, next }: Props) {
+  const t = useTranslations('Common')
   const errors = useTranslations('Errors')
   const router = useRouter()
   const { sending, send } = useSend()
@@ -15,10 +23,17 @@ export function DeleteEntry({ id }: { id: string }) {
 
   async function remove() {
     setError(null)
-    const result = await send('DELETE', `/api/savings/${id}`)
+    const result = await send('DELETE', path)
     // Not found: an earlier try got through and only its answer was lost.
-    if (result.ok || result.reason === 'notFound') router.refresh()
-    else setError(result.reason === 'insufficient' ? errors('cannotDelete') : errors(generalFailure(result)))
+    if (result.ok || result.reason === 'notFound') {
+      if (next) router.replace(next)
+      router.refresh()
+    } else if (result.reason === 'insufficient') {
+      setError(errors('cannotDelete'))
+    } else {
+      const reason = generalFailure(result)
+      setError(errors(reason === 'signedOut' ? reason : 'notDeleted'))
+    }
   }
 
   if (!asking) {
@@ -30,7 +45,7 @@ export function DeleteEntry({ id }: { id: string }) {
   }
   return (
     <div className="grid w-full gap-2">
-      <p className="text-sm font-semibold">{t('confirmDelete')}</p>
+      <p className="text-sm font-semibold">{question}</p>
       <p aria-live="polite" className="text-sm text-danger empty:hidden">
         {error}
       </p>

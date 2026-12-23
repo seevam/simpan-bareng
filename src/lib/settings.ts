@@ -1,3 +1,4 @@
+import { asRecord, cleanText, wholeNumber } from './check'
 import { MAX_IDR } from './money'
 
 export const bikeTypes = ['petrol', 'electric'] as const
@@ -13,20 +14,16 @@ export type SettingsInput = {
 export type SettingsField = keyof SettingsInput
 
 export const MAX_BIKE_MODEL_LENGTH = 60
-const MAX_ODOMETER_KM = 2_000_000
+export const MAX_ODOMETER_KM = 2_000_000
 /** Well above any real saving per ride, so it only catches typing mistakes. */
 const MAX_PER_RIDE_IDR = 1_000_000
-
-function wholeNumber(value: unknown, min: number, max: number): value is number {
-  return Number.isInteger(value) && (value as number) >= min && (value as number) <= max
-}
 
 /** Runs in the form for quick feedback and on the server as the real check. */
 export function checkSettings(
   input: unknown,
 ): { ok: true; data: SettingsInput } | { ok: false; fields: SettingsField[] } {
-  const raw = (typeof input === 'object' && input !== null ? input : {}) as Record<string, unknown>
-  const bikeModel = typeof raw.bikeModel === 'string' ? raw.bikeModel.trim() : ''
+  const raw = asRecord(input)
+  const bikeModel = cleanText(raw.bikeModel)
   const { bikeType, odometerKm, goalIdr, perRideIdr } = raw
 
   const fields: SettingsField[] = []
