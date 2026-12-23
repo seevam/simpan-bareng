@@ -92,7 +92,14 @@
     "editToday": "Edit today's log",
     "firstLog": "Start by logging your rides and earnings for today. It takes under 30 seconds.",
     "greeting": "Hello, {name}!",
-    "greetingNoName": "Hello!"
+    "greetingNoName": "Hello!",
+    "weekTitle": "This week",
+    "weekEarnings": "Earnings",
+    "weekRides": "from {rides, plural, one {# ride} other {# rides}}",
+    "weekCosts": "Bike costs",
+    "costShare": "Bike costs are {percent}% of your earnings this week.",
+    "weekEmpty": "Nothing recorded this week yet.",
+    "nextGoal": "Goal reached! Set your next goal"
   },
   "Profile": {
     "title": "Profile",
@@ -114,7 +121,7 @@
     "earningsIdr": "Earnings",
     "earningsHint": "That day's total, before costs",
     "savingIdr": "Set aside for repairs",
-    "suggestion": "Suggested: {rides} rides × {perRide} = {amount}",
+    "suggestion": "Suggested: {rides, plural, one {# ride} other {# rides}} × {perRide} = {amount}",
     "savingHint": "Enter your rides to see a suggestion",
     "useSuggestion": "Use suggestion",
     "save": "Save log",
@@ -130,7 +137,7 @@
   },
   "Savings": {
     "title": "Repair fund",
-    "balance": "Total recorded",
+    "balance": "Repair fund recorded",
     "progress": "{percent}% of your {goal} goal",
     "left": "{amount} to go",
     "add": "Record money set aside",

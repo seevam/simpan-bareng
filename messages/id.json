@@ -92,7 +92,14 @@
     "editToday": "Ubah catatan hari ini",
     "firstLog": "Mulai dengan mencatat order dan penghasilanmu hari ini. Kurang dari 30 detik.",
     "greeting": "Halo, {name}!",
-    "greetingNoName": "Halo!"
+    "greetingNoName": "Halo!",
+    "weekTitle": "Minggu ini",
+    "weekEarnings": "Penghasilan",
+    "weekRides": "dari {rides, number} order",
+    "weekCosts": "Biaya motor",
+    "costShare": "Biaya motor adalah {percent}% dari penghasilanmu minggu ini.",
+    "weekEmpty": "Belum ada catatan minggu ini.",
+    "nextGoal": "Target tercapai! Pasang target berikutnya"
   },
   "Profile": {
     "title": "Profil",
@@ -130,7 +137,7 @@
   },
   "Savings": {
     "title": "Dana servis",
-    "balance": "Total tercatat",
+    "balance": "Dana servis tercatat",
     "progress": "{percent}% dari target {goal}",
     "left": "Kurang {amount} lagi",
     "add": "Catat dana disisihkan",

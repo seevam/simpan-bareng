@@ -41,3 +41,10 @@ export function checkSavingsEntry(input: unknown, today: IsoDate = todayInJakart
 export function goalPercent(balanceIdr: number, goalIdr: number): number {
   return Math.min(100, Math.max(0, Math.floor((balanceIdr / goalIdr) * 100)))
 }
+
+/** Bike costs as a whole percent of earnings, or null without earnings. Any cost shows as at least 1%. */
+export function costSharePercent(bikeCostsIdr: number, earningsIdr: number): number | null {
+  if (earningsIdr === 0) return null
+  const percent = Math.round((bikeCostsIdr / earningsIdr) * 100)
+  return bikeCostsIdr > 0 ? Math.max(1, percent) : 0
+}
