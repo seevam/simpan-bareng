@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+
+/* Colours carried over from the prototype. */
+@theme static inline {
+  --font-sans: var(--font-jakarta), sans-serif;
+  --color-forest: #0f3d2e;
+  --color-forest-soft: #dfeed7;
+  --color-lime: #84cc16;
+  --color-lime-soft: #edf7d9;
+  --color-gold: #f59e0b;
+  --color-gold-soft: #fef5e2;
+  --color-gold-dark: #8a4b08;
+  --color-canvas: #f5f7f5;
+  --color-ink: #14211b;
+  --color-muted: #5d6b64;
+  --color-line: #e2e8e4;
+  --color-danger: #9f1239;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-forest);
+  outline-offset: 2px;
+}
+.on-dark :focus-visible {
+  outline-color: var(--color-lime);
+}
+
+@layer components {
+  .btn {
+    @apply flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl px-4 text-center font-bold transition-transform active:scale-[0.98] disabled:opacity-60 motion-reduce:transition-none;
+  }
+  .btn-primary {
+    @apply bg-forest text-white;
+  }
+  .btn-quiet {
+    @apply bg-forest-soft text-forest;
+  }
+  .btn-danger {
+    @apply bg-danger text-white;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-white p-4;
+  }
+  .field {
+    @apply min-h-14 w-full min-w-0 rounded-2xl border-2 border-line bg-white px-4 text-base outline-none focus-within:border-forest focus:border-forest has-aria-invalid:border-danger aria-invalid:border-danger;
+  }
+  /* A radio button drawn as a tile. */
+  .choice {
+    @apply flex min-h-14 cursor-pointer items-center gap-2 rounded-2xl border-2 border-line bg-white px-3 font-semibold has-checked:border-forest has-checked:bg-forest-soft has-checked:text-forest has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest;
+  }
+}

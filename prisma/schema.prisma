@@ -1,0 +1,166 @@
+// Money is whole rupiah in integer columns. Calendar dates are Asia/Jakarta days.
+// The savings balance is always calculated from savings_entries and never stored.
+// CHECK constraints live in the migration SQL, because Prisma cannot express them.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Language {
+  id
+  en
+
+  @@map("language")
+}
+
+enum Role {
+  driver
+  admin
+
+  @@map("role")
+}
+
+enum BikeType {
+  petrol
+  electric
+
+  @@map("bike_type")
+}
+
+enum SavingsType {
+  add
+  use
+
+  @@map("savings_type")
+}
+
+enum ExpenseCategory {
+  repair
+  spare_part
+  routine_service
+  fuel
+  other
+
+  @@map("expense_category")
+}
+
+model User {
+  id          String    @id @default(uuid()) @db.Uuid
+  clerkId     String    @unique @map("clerk_id")
+  name        String?
+  language    Language  @default(id)
+  role        Role      @default(driver)
+  /// Test accounts are left out of every usage number, as admins are.
+  isTest      Boolean   @default(false) @map("is_test")
+  consentedAt DateTime? @map("consented_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  settings       DriverSettings?
+  dailyLogs      DailyLog[]
+  savingsEntries SavingsEntry[]
+  expenses       Expense[]
+  feedback       Feedback[]
+  events         Event[]
+
+  @@map("users")
+}
+
+model DriverSettings {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @unique @map("user_id") @db.Uuid
+  bikeModel  String   @map("bike_model")
+  bikeType   BikeType @default(petrol) @map("bike_type")
+  odometerKm Int      @map("odometer_km")
+  goalIdr    Int      @map("goal_idr")
+  perRideIdr Int      @default(3000) @map("per_ride_idr")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("driver_settings")
+}
+
+model DailyLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  logDate     DateTime @map("log_date") @db.Date
+  rides       Int
+  earningsIdr Int      @map("earnings_idr")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  savingsEntry SavingsEntry?
+
+  @@unique([userId, logDate])
+  @@map("daily_logs")
+}
+
+model SavingsEntry {
+  id         String      @id @default(uuid()) @db.Uuid
+  userId     String      @map("user_id") @db.Uuid
+  entryDate  DateTime    @map("entry_date") @db.Date
+  type       SavingsType
+  /// Always positive; `type` gives the direction.
+  amountIdr  Int         @map("amount_idr")
+  dailyLogId String?     @unique @map("daily_log_id") @db.Uuid
+  expenseId  String?     @unique @map("expense_id") @db.Uuid
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dailyLog DailyLog? @relation(fields: [dailyLogId], references: [id], onDelete: Cascade)
+  expense  Expense?  @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+
+  @@index([userId, entryDate])
+  @@map("savings_entries")
+}
+
+model Expense {
+  id          String          @id @default(uuid()) @db.Uuid
+  userId      String          @map("user_id") @db.Uuid
+  expenseDate DateTime        @map("expense_date") @db.Date
+  category    ExpenseCategory
+  amountIdr   Int             @map("amount_idr")
+  repairType  String?         @map("repair_type")
+  shopName    String?         @map("shop_name")
+  odometerKm  Int?            @map("odometer_km")
+  note        String?
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  savingsEntry SavingsEntry?
+
+  @@index([userId, expenseDate])
+  @@map("expenses")
+}
+
+model Feedback {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  rating    Int
+  message   String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("feedback")
+}
+
+model Event {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  name       String
+  properties Json     @default("{}")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([name, createdAt])
+  @@map("events")
+}
