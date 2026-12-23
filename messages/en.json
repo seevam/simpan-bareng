@@ -17,7 +17,8 @@
     "delete": "Delete",
     "yesDelete": "Yes, delete",
     "cancel": "Cancel",
-    "admin": "Open admin page"
+    "admin": "Open admin page",
+    "deleting": "Deleting…"
   },
   "Landing": {
     "promise": "Build your bike repair fund with every ride.",
@@ -230,5 +231,13 @@
     "rated": "Rated {rating} out of 5",
     "noName": "No name",
     "more": "Show more"
+  },
+  "Problem": {
+    "errorTitle": "Something went wrong",
+    "errorBody": "This page cannot be opened right now. Your records are safe. Check your connection and try again.",
+    "reload": "Try again",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This link is wrong or the page no longer exists.",
+    "toStart": "Go to the start"
   }
 }

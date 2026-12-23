@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
-import { useState, type FormEvent } from 'react'
+import { useState, useTransition, type FormEvent } from 'react'
 import { formatIdr, parseIdr } from '@/lib/money'
 import type { SettingsInput } from '@/lib/settings'
 import { generalFailure, useSend, type GeneralFailure } from '@/lib/use-send'
@@ -16,6 +16,7 @@ export function GoalReached({ settings, balanceIdr }: { settings: SettingsInput;
   const locale = useLocale()
   const router = useRouter()
   const { sending, send } = useSend()
+  const [moving, startMoving] = useTransition()
   const [goal, setGoal] = useState('')
   const [bad, setBad] = useState(false)
   const [failure, setFailure] = useState<GeneralFailure | null>(null)
@@ -30,7 +31,7 @@ export function GoalReached({ settings, balanceIdr }: { settings: SettingsInput;
       return
     }
     const result = await send('PUT', '/api/settings', { ...settings, goalIdr, language: locale })
-    if (result.ok) router.refresh()
+    if (result.ok) startMoving(() => router.refresh())
     else setFailure(generalFailure(result))
   }
 
@@ -50,7 +51,7 @@ export function GoalReached({ settings, balanceIdr }: { settings: SettingsInput;
           setBad(false)
         }}
       />
-      <SubmitArea sending={sending} failure={failure} label={t('saveGoal')} />
+      <SubmitArea sending={sending || moving} failure={failure} label={t('saveGoal')} />
     </form>
   )
 }

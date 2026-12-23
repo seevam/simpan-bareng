@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
 import { generalFailure, useSend } from '@/lib/use-send'
 
 type Props = {
@@ -18,6 +18,8 @@ export function DeleteRecord({ path, question, next }: Props) {
   const errors = useTranslations('Errors')
   const router = useRouter()
   const { sending, send } = useSend()
+  const [moving, startMoving] = useTransition()
+  const busy = sending || moving
   const [asking, setAsking] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -26,8 +28,10 @@ export function DeleteRecord({ path, question, next }: Props) {
     const result = await send('DELETE', path)
     // Not found: an earlier try got through and only its answer was lost.
     if (result.ok || result.reason === 'notFound') {
-      if (next) router.replace(next)
-      router.refresh()
+      startMoving(() => {
+        if (next) router.replace(next)
+        router.refresh()
+      })
     } else if (result.reason === 'insufficient') {
       setError(errors('cannotDelete'))
     } else {
@@ -50,10 +54,10 @@ export function DeleteRecord({ path, question, next }: Props) {
         {error}
       </p>
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" className="btn btn-danger" disabled={sending} onClick={remove}>
-          {t('yesDelete')}
+        <button type="button" className="btn btn-danger" disabled={busy} onClick={remove}>
+          {busy ? t('deleting') : t('yesDelete')}
         </button>
-        <button type="button" className="btn btn-quiet" disabled={sending} onClick={() => setAsking(false)}>
+        <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => setAsking(false)}>
           {t('cancel')}
         </button>
       </div>

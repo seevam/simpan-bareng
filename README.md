@@ -6,6 +6,8 @@ Next.js, TypeScript, Tailwind, Postgres with Prisma, next-intl, Clerk.
 
 `prototype/` holds the earlier Simpan Bareng app for reference only. Do not deploy it: it creates accounts with published passwords.
 
+To put it online, follow [docs/LAUNCH.md](docs/LAUNCH.md).
+
 ## Setup
 
 Needs Node.js 22.12 or newer and Postgres.

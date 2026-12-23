@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
-import { useState, type FormEvent } from 'react'
+import { useState, useTransition, type FormEvent } from 'react'
 import { monthOf, type IsoDate } from '@/lib/dates'
 import { canUseFund, checkExpense, expenseCategories, type ExpenseField, type ExpenseInput } from '@/lib/expenses'
 import { formatIdr, formatWholeNumber, parseIdr, parseWholeNumber } from '@/lib/money'
@@ -28,6 +28,7 @@ export function ExpenseForm({ today, availableIdr, saved }: Props) {
   const errors = useTranslations('Errors')
   const router = useRouter()
   const { sending, send } = useSend()
+  const [moving, startMoving] = useTransition()
   // One id for the life of the form: trying again after a lost answer changes that same expense.
   const [id] = useState(() => saved?.id ?? newId())
   const [values, setValues] = useState({
@@ -89,8 +90,10 @@ export function ExpenseForm({ today, availableIdr, saved }: Props) {
       ? send('PATCH', `/api/expenses/${id}`, checked.data)
       : send('POST', '/api/expenses', checked.data))
     if (result.ok) {
-      router.push(`/expenses?month=${monthOf(checked.data.expenseDate)}`)
-      router.refresh()
+      startMoving(() => {
+        router.push(`/expenses?month=${monthOf(checked.data.expenseDate)}`)
+        router.refresh()
+      })
     } else if (result.reason === 'invalid') {
       showBadFields(result.fields)
     } else if (result.reason === 'insufficient') {
@@ -212,7 +215,7 @@ export function ExpenseForm({ today, availableIdr, saved }: Props) {
           {t('addDetails')}
         </button>
       )}
-      <SubmitArea sending={sending} failure={failure} label={t(saved ? 'update' : 'save')} />
+      <SubmitArea sending={sending || moving} failure={failure} label={t(saved ? 'update' : 'save')} />
     </form>
   )
 }

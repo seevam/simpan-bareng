@@ -6,6 +6,7 @@ import type { GeneralFailure } from '@/lib/use-send'
 
 type Props = {
   sending: boolean
+  disabled?: boolean
   /** 'check' points the driver at the marked fields. */
   failure: GeneralFailure | 'check' | null
   /** Good news to show above the button. */
@@ -14,7 +15,7 @@ type Props = {
 }
 
 /** The bottom of every form: what happened, and the button to save or try again. */
-export function SubmitArea({ sending, failure, message, label }: Props) {
+export function SubmitArea({ sending, disabled, failure, message, label }: Props) {
   const t = useTranslations('Errors')
   return (
     <div className="grid gap-3">
@@ -27,7 +28,7 @@ export function SubmitArea({ sending, failure, message, label }: Props) {
           {t('signInAgain')}
         </Link>
       ) : (
-        <button className="btn btn-primary" disabled={sending}>
+        <button className="btn btn-primary" disabled={sending || disabled}>
           {sending ? t('working') : failure === 'connection' || failure === 'server' ? t('retry') : label}
         </button>
       )}

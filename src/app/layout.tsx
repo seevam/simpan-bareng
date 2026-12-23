@@ -1,10 +1,8 @@
-import { enUS } from '@clerk/localizations/en-US'
-import { idID } from '@clerk/localizations/id-ID'
-import { ClerkProvider } from '@clerk/nextjs'
 import type { Metadata, Viewport } from 'next'
 import { Plus_Jakarta_Sans } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getTranslations } from 'next-intl/server'
+import { AuthProvider } from '@/components/auth-provider'
 import './globals.css'
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta' })
@@ -21,13 +19,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} className={jakarta.variable}>
       <body className="font-sans antialiased">
-        <ClerkProvider
-          localization={locale === 'id' ? idID : enUS}
-          appearance={{ variables: { colorPrimary: '#0f3d2e' } }}
-          afterSignOutUrl="/"
-        >
+        <AuthProvider locale={locale}>
           <NextIntlClientProvider>{children}</NextIntlClientProvider>
-        </ClerkProvider>
+        </AuthProvider>
       </body>
     </html>
   )

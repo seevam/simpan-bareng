@@ -1,5 +1,6 @@
 import { getRequestConfig } from 'next-intl/server'
 import { cookies } from 'next/headers'
+import { unstable_rethrow } from 'next/navigation'
 import { TIME_ZONE } from '@/lib/dates'
 import { getUser } from '@/server/session'
 import { defaultLocale, isLocale, LOCALE_COOKIE } from './config'
@@ -8,7 +9,13 @@ import { defaultLocale, isLocale, LOCALE_COOKIE } from './config'
 async function pickLocale() {
   const saved = (await cookies()).get(LOCALE_COOKIE)?.value
   if (isLocale(saved)) return saved
-  return (await getUser())?.language ?? defaultLocale
+  try {
+    return (await getUser())?.language ?? defaultLocale
+  } catch (error) {
+    // Lets Next.js's own signals through. For the rest, the error page itself needs a language.
+    unstable_rethrow(error)
+    return defaultLocale
+  }
 }
 
 export default getRequestConfig(async () => {

@@ -3,7 +3,7 @@
 import { useFormatter, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState, type FormEvent } from 'react'
+import { useOptimistic, useState, useTransition, type FormEvent } from 'react'
 import { addDays, toDbDate, type IsoDate } from '@/lib/dates'
 import { formatIdr, formatWholeNumber, parseIdr, parseWholeNumber, suggestedSaving } from '@/lib/money'
 import { checkDailyLog, MAX_RIDES, type DailyLogInput } from '@/lib/savings'
@@ -24,10 +24,14 @@ type Props = {
 /** Give this a `key` of the day, so choosing another day starts a fresh form. */
 export function LogForm({ day, today, days, saved, perRideIdr }: Props) {
   const t = useTranslations('Log')
+  const common = useTranslations('Common')
   const errors = useTranslations('Errors')
   const format = useFormatter()
   const router = useRouter()
   const { sending, send } = useSend()
+  // Shows the chosen day at once, while its log is still loading.
+  const [moving, startMoving] = useTransition()
+  const [chosenDay, setChosenDay] = useOptimistic(day)
 
   const [rides, setRides] = useState(saved ? formatWholeNumber(saved.rides) : '')
   const [earnings, setEarnings] = useState(saved ? formatWholeNumber(saved.earningsIdr) : '')
@@ -53,7 +57,8 @@ export function LogForm({ day, today, days, saved, perRideIdr }: Props) {
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    if (sending) return
+    // Never save what was typed for one day while another is loading.
+    if (sending || moving) return
     setFailure(null)
     const checked = checkDailyLog({
       rides: rideCount,
@@ -125,8 +130,14 @@ export function LogForm({ day, today, days, saved, perRideIdr }: Props) {
         <select
           id="day"
           className="field"
-          value={day}
-          onChange={(event) => router.push(`/log?date=${event.target.value}`)}
+          value={chosenDay}
+          onChange={(event) => {
+            const next = event.target.value
+            startMoving(() => {
+              setChosenDay(next)
+              router.push(`/log?date=${next}`)
+            })
+          }}
           aria-invalid={fieldErrors.date !== undefined}
         >
           {days.map((option) => (
@@ -135,6 +146,9 @@ export function LogForm({ day, today, days, saved, perRideIdr }: Props) {
             </option>
           ))}
         </select>
+        <p role="status" className="text-sm text-muted empty:hidden">
+          {moving && common('loading')}
+        </p>
         {fieldErrors.date && <p className="text-sm text-danger">{fieldErrors.date}</p>}
       </div>
       <Field
@@ -184,7 +198,7 @@ export function LogForm({ day, today, days, saved, perRideIdr }: Props) {
           </button>
         )}
       </div>
-      <SubmitArea sending={sending} failure={failure} label={t(saved ? 'update' : 'save')} />
+      <SubmitArea sending={sending} disabled={moving} failure={failure} label={t(saved ? 'update' : 'save')} />
     </form>
   )
 }

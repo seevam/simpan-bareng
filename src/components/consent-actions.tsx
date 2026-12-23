@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
 import { generalFailure, useSend, type GeneralFailure } from '@/lib/use-send'
 import { SignOutButton } from './sign-out-button'
 
@@ -11,12 +11,14 @@ export function ConsentActions() {
   const errors = useTranslations('Errors')
   const router = useRouter()
   const { sending, send } = useSend()
+  const [moving, startMoving] = useTransition()
+  const busy = sending || moving
   const [failure, setFailure] = useState<GeneralFailure | null>(null)
 
   async function accept() {
     setFailure(null)
     const result = await send('POST', '/api/consent')
-    if (result.ok) router.refresh()
+    if (result.ok) startMoving(() => router.refresh())
     else setFailure(generalFailure(result))
   }
 
@@ -25,8 +27,8 @@ export function ConsentActions() {
       <p aria-live="polite" className="text-sm font-semibold text-danger empty:hidden">
         {failure && errors(failure)}
       </p>
-      <button type="button" className="btn btn-primary" disabled={sending} onClick={accept}>
-        {sending ? errors('working') : failure ? errors('retry') : t('accept')}
+      <button type="button" className="btn btn-primary" disabled={busy} onClick={accept}>
+        {busy ? errors('working') : failure ? errors('retry') : t('accept')}
       </button>
       <SignOutButton>{t('decline')}</SignOutButton>
     </div>

@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
-import { useState, type FormEvent } from 'react'
+import { useState, useTransition, type FormEvent } from 'react'
 import { DEFAULT_PER_RIDE_IDR, formatWholeNumber, parseIdr, parseWholeNumber } from '@/lib/money'
 import { bikeTypes, checkSettings, type SettingsField, type SettingsInput } from '@/lib/settings'
 import { generalFailure, useSend, type GeneralFailure } from '@/lib/use-send'
@@ -16,6 +16,7 @@ export function SettingsForm({ initial }: { initial?: SettingsInput }) {
   const locale = useLocale()
   const router = useRouter()
   const { sending, send } = useSend()
+  const [moving, startMoving] = useTransition()
 
   const [values, setValues] = useState({
     bikeModel: initial?.bikeModel ?? '',
@@ -53,8 +54,10 @@ export function SettingsForm({ initial }: { initial?: SettingsInput }) {
     const result = await send('PUT', '/api/settings', { ...checked.data, language: locale })
     if (result.ok) {
       if (initial) setSaved(true)
-      else router.replace('/home')
-      router.refresh()
+      startMoving(() => {
+        if (!initial) router.replace('/home')
+        router.refresh()
+      })
     } else if (result.reason === 'invalid') {
       setBadFields(result.fields)
       setFailure('check')
@@ -107,7 +110,7 @@ export function SettingsForm({ initial }: { initial?: SettingsInput }) {
       {field('perRideIdr', t('perRideHint'), 'Rp')}
 
       <SubmitArea
-        sending={sending}
+        sending={sending || (moving && !initial)}
         failure={failure}
         message={saved ? t('saved') : undefined}
         label={t(initial ? 'save' : 'start')}

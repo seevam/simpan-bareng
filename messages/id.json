@@ -17,7 +17,8 @@
     "delete": "Hapus",
     "yesDelete": "Ya, hapus",
     "cancel": "Batal",
-    "admin": "Buka halaman admin"
+    "admin": "Buka halaman admin",
+    "deleting": "Menghapus…"
   },
   "Landing": {
     "promise": "Siapkan dana servis motor dari setiap order.",
@@ -230,5 +231,13 @@
     "rated": "Nilai {rating} dari 5",
     "noName": "Tanpa nama",
     "more": "Tampilkan lebih banyak"
+  },
+  "Problem": {
+    "errorTitle": "Ada gangguan",
+    "errorBody": "Halaman ini belum bisa dibuka. Catatanmu aman. Periksa koneksi, lalu coba lagi.",
+    "reload": "Coba lagi",
+    "notFoundTitle": "Halaman tidak ditemukan",
+    "notFoundBody": "Tautan ini salah atau halamannya sudah tidak ada.",
+    "toStart": "Ke halaman awal"
   }
 }
