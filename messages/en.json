@@ -18,13 +18,17 @@
     "yesDelete": "Yes, delete",
     "cancel": "Cancel",
     "admin": "Open admin page",
-    "deleting": "Deleting…"
+    "deleting": "Deleting…",
+    "less": "One less",
+    "more": "One more"
   },
   "Landing": {
     "promise": "Build your bike repair fund with every ride.",
-    "body": "Log your rides and earnings, set a little aside each day, and keep track of what your bike costs.",
     "signUp": "Sign up free",
-    "signIn": "Already have an account? Sign in"
+    "signIn": "Already have an account? Sign in",
+    "pointLog": "Log your rides and earnings in 30 seconds",
+    "pointSave": "Set aside a little every day for repairs",
+    "pointCosts": "See what your bike costs each week"
   },
   "Consent": {
     "title": "Before you start",
@@ -51,12 +55,14 @@
     "odometerKm": "Current odometer (km)",
     "odometerHint": "The number on your speedometer",
     "goalIdr": "Repair fund goal",
-    "goalHint": "Example: 1.000.000",
+    "goalHint": "Type an amount or pick one below",
     "perRideIdr": "Set aside per ride",
     "perRideHint": "Used to suggest how much to set aside each day",
     "start": "Start",
     "save": "Save changes",
-    "saved": "Changes saved."
+    "saved": "Changes saved.",
+    "bikeSection": "Your bike",
+    "goalSection": "Your repair fund"
   },
   "Errors": {
     "bikeModel": "Enter the make and model, up to 60 characters.",
@@ -103,7 +109,9 @@
     "weekCosts": "Bike costs",
     "costShare": "Bike costs are {percent}% of your earnings this week.",
     "weekEmpty": "Nothing recorded this week yet.",
-    "nextGoal": "Goal reached! Set your next goal"
+    "nextGoal": "Goal reached! Set your next goal",
+    "dayLogged": "{day}, logged",
+    "dayMissing": "{day}, not logged yet"
   },
   "Profile": {
     "title": "Profile",
@@ -120,7 +128,7 @@
     "day": "Day",
     "today": "Today, {date}",
     "yesterday": "Yesterday, {date}",
-    "logged": "{day} ✓",
+    "logged": "{day}, logged",
     "rides": "Rides",
     "earningsIdr": "Earnings",
     "earningsHint": "That day's total, before costs",
@@ -133,10 +141,9 @@
     "doneTitle": "Recorded!",
     "doneSet": "{amount} is recorded in your repair fund. Set it aside now in your own bank, e-wallet or cash.",
     "doneNone": "Nothing set aside for this day.",
-    "balance": "Repair fund recorded: {amount}",
     "toSavings": "See repair fund",
     "edit": "Edit this log",
-    "goalReached": "Goal reached! 🎉",
+    "goalReached": "Goal reached!",
     "toNextGoal": "Set your next goal"
   },
   "Savings": {
@@ -159,7 +166,7 @@
     "manualUse": "Used",
     "confirmDelete": "Delete this entry?",
     "more": "Show more",
-    "goalTitle": "Goal reached! 🎉",
+    "goalTitle": "Goal reached!",
     "goalBody": "You have set aside {goal}. It stays recorded. What is your next goal?",
     "nextGoal": "Next goal",
     "saveGoal": "Set new goal",

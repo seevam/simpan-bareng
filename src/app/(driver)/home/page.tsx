@@ -1,5 +1,7 @@
+import { ChevronRight, NotebookPen, PartyPopper, Pencil } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import Link from 'next/link'
+import { BikeArt } from '@/components/bike-art'
 import { FreshDay } from '@/components/fresh-day'
 import { FundSummary } from '@/components/fund-summary'
 import { Screen } from '@/components/screen'
@@ -19,23 +21,32 @@ export default async function HomePage() {
     today,
   )
   const t = await getTranslations('Home')
+  const LogIcon = loggedToday ? Pencil : NotebookPen
   return (
-    <Screen nav>
+    <Screen
+      nav
+      title={name ? t('greeting', { name }) : t('greetingNoName')}
+      intro={hasLogged ? settings.bikeModel : t('firstLog')}
+      hero={
+        <>
+          <BikeArt src="/moto-chainbreaker.webp" className="-my-3 h-36" />
+          {(hasLogged || balanceIdr > 0) && <FundSummary balanceIdr={balanceIdr} goalIdr={goalIdr} />}
+        </>
+      }
+    >
       <FreshDay today={today} />
-      <h1 className="text-2xl font-extrabold break-words text-forest">
-        {name ? t('greeting', { name }) : t('greetingNoName')}
-      </h1>
-      {!hasLogged && <p>{t('firstLog')}</p>}
-      <Link href="/log" className={`btn ${loggedToday ? 'btn-quiet' : 'btn-primary'}`}>
-        {t(loggedToday ? 'editToday' : 'logToday')}
-      </Link>
-      {(hasLogged || balanceIdr > 0) && <FundSummary balanceIdr={balanceIdr} goalIdr={goalIdr} />}
       {balanceIdr >= goalIdr && (
-        <Link href="/savings" className="btn btn-quiet">
-          {t('nextGoal')}
+        <Link href="/savings" className="card flex items-center gap-3 border-gold bg-gold-soft font-bold">
+          <PartyPopper className="size-6 shrink-0 text-gold-dark" />
+          <span className="flex-1">{t('nextGoal')}</span>
+          <ChevronRight className="size-5 shrink-0" />
         </Link>
       )}
-      {(hasLogged || week.hasRecords) && <WeekSummary week={week} />}
+      <Link href="/log" className={`btn ${loggedToday ? 'btn-quiet' : 'btn-primary'}`}>
+        <LogIcon className="size-5" />
+        {t(loggedToday ? 'editToday' : 'logToday')}
+      </Link>
+      {(hasLogged || week.hasRecords) && <WeekSummary week={week} today={today} />}
     </Screen>
   )
 }

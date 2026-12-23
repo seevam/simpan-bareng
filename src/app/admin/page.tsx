@@ -44,14 +44,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   ]
 
   return (
-    <Screen>
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold text-forest">{t('title')}</h1>
-        <Link href="/home" className="flex min-h-11 items-center font-semibold text-forest underline">
-          {t('back')}
-        </Link>
-      </div>
-      <p className="text-sm text-muted">{t('intro')}</p>
+    <Screen title={t('title')} intro={t('intro')}>
+      <Link href="/home" className="btn btn-quiet">
+        {t('back')}
+      </Link>
       <dl className="grid gap-2">
         {figures.map(({ label, value, note }) => (
           <div key={label} className="card">

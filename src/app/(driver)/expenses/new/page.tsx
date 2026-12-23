@@ -11,8 +11,7 @@ export default async function NewExpensePage() {
   const today = todayInJakarta()
   const t = await getTranslations('Expenses')
   return (
-    <Screen nav>
-      <h1 className="text-2xl font-extrabold text-forest">{t('add')}</h1>
+    <Screen nav title={t('add')}>
       <ExpenseForm key={today} today={today} availableIdr={await getBalance(getDb(), userId)} />
     </Screen>
   )

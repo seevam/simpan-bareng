@@ -24,8 +24,7 @@ export default async function EditExpensePage({ params }: { params: Promise<{ id
   const fromFundIdr = expense.savingsEntry?.amountIdr ?? 0
   const t = await getTranslations('Expenses')
   return (
-    <Screen nav>
-      <h1 className="text-2xl font-extrabold text-forest">{t('edit')}</h1>
+    <Screen nav title={t('edit')}>
       <ExpenseForm
         key={today}
         today={today}
@@ -44,9 +43,7 @@ export default async function EditExpensePage({ params }: { params: Promise<{ id
       />
       <DeleteRecord
         path={`/api/expenses/${id}`}
-        question={
-          fromFundIdr > 0 ? t('confirmDeleteWithFund') : t('confirmDelete')
-        }
+        question={fromFundIdr > 0 ? t('confirmDeleteWithFund') : t('confirmDelete')}
         next={`/expenses?month=${monthOf(expenseDate)}`}
       />
     </Screen>

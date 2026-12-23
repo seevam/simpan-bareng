@@ -5,10 +5,12 @@ import { Screen } from '@/components/screen'
 export default async function Loading() {
   const t = await getTranslations('Common')
   return (
-    <Screen nav>
-      <p role="status" className="text-muted">
-        {t('loading')}
-      </p>
+    <Screen nav title={t('loading')}>
+      <div className="grid gap-4 motion-safe:animate-pulse" aria-hidden>
+        <div className="h-14 rounded-2xl bg-line" />
+        <div className="h-40 rounded-2xl bg-line" />
+        <div className="h-24 rounded-2xl bg-line" />
+      </div>
     </Screen>
   )
 }

@@ -1,9 +1,11 @@
+import { Minus, Motorbike, NotebookPen, Plus } from 'lucide-react'
 import { getFormatter, getTranslations } from 'next-intl/server'
 import Link from 'next/link'
 import { DeleteRecord } from '@/components/delete-record'
 import { EntryActions } from '@/components/entry-form'
 import { FundSummary } from '@/components/fund-summary'
 import { GoalReached } from '@/components/goal-reached'
+import { IconBadge } from '@/components/icons'
 import { Screen } from '@/components/screen'
 import { canLogFor, fromDbDate, todayInJakarta } from '@/lib/dates'
 import { getDb } from '@/lib/db'
@@ -31,9 +33,7 @@ export default async function SavingsPage({ searchParams }: { searchParams: Prom
   const format = await getFormatter()
 
   return (
-    <Screen nav>
-      <h1 className="text-2xl font-extrabold text-forest">{t('title')}</h1>
-      <FundSummary balanceIdr={balanceIdr} goalIdr={settings.goalIdr} />
+    <Screen nav title={t('title')} hero={<FundSummary balanceIdr={balanceIdr} goalIdr={settings.goalIdr} />}>
       {balanceIdr >= settings.goalIdr && (
         <GoalReached
           balanceIdr={balanceIdr}
@@ -67,23 +67,33 @@ export default async function SavingsPage({ searchParams }: { searchParams: Prom
                 ? `/log?date=${day}`
                 : null
             return (
-              <li key={entry.id} className="card grid gap-1 py-3">
-                <div className="flex items-baseline justify-between gap-3">
-                  {link ? (
-                    <Link href={link} className="font-semibold underline">
-                      {source}
-                    </Link>
-                  ) : (
-                    <span className="font-semibold">{source}</span>
-                  )}
-                  <span className={`font-bold whitespace-nowrap ${entry.type === 'add' ? 'text-forest' : ''}`}>
-                    {entry.type === 'add' ? '+' : '−'}
-                    {formatIdr(entry.amountIdr)}
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-x-3">
-                  <span className="text-sm text-muted">{format.dateTime(entry.entryDate, { dateStyle: 'medium' })}</span>
-                  {manual && <DeleteRecord path={`/api/savings/${entry.id}`} question={t('confirmDelete')} />}
+              <li key={entry.id} className="card flex gap-3 py-3">
+                <IconBadge
+                  icon={
+                    entry.dailyLogId ? NotebookPen : entry.expenseId ? Motorbike : entry.type === 'add' ? Plus : Minus
+                  }
+                  gold={entry.type === 'use'}
+                />
+                <div className="grid min-w-0 flex-1 gap-1">
+                  <div className="flex items-baseline justify-between gap-3">
+                    {link ? (
+                      <Link href={link} className="font-semibold underline">
+                        {source}
+                      </Link>
+                    ) : (
+                      <span className="font-semibold">{source}</span>
+                    )}
+                    <span className={`font-bold whitespace-nowrap ${entry.type === 'add' ? 'text-forest' : ''}`}>
+                      {entry.type === 'add' ? '+' : '−'}
+                      {formatIdr(entry.amountIdr)}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3">
+                    <span className="text-sm text-muted">
+                      {format.dateTime(entry.entryDate, { dateStyle: 'medium' })}
+                    </span>
+                    {manual && <DeleteRecord path={`/api/savings/${entry.id}`} question={t('confirmDelete')} />}
+                  </div>
                 </div>
               </li>
             )

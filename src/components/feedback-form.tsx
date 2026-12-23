@@ -1,15 +1,20 @@
 'use client'
 
+import { Angry, Frown, Laugh, Meh, Smile } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState, type FormEvent } from 'react'
 import { checkFeedback, ratings } from '@/lib/feedback'
 import { newId } from '@/lib/new-id'
+import { useReady } from '@/lib/use-ready'
 import { generalFailure, useSend, type GeneralFailure } from '@/lib/use-send'
 import { SubmitArea } from './submit-area'
+
+const faces = { 1: Angry, 2: Frown, 3: Meh, 4: Smile, 5: Laugh }
 
 export function FeedbackForm() {
   const t = useTranslations('Feedback')
   const errors = useTranslations('Errors')
+  const ready = useReady()
   const { sending, send } = useSend()
   // Kept until a send succeeds, so trying again after a lost answer does not send it twice.
   const [id, setId] = useState(newId)
@@ -51,38 +56,41 @@ export function FeedbackForm() {
         <p className="text-sm text-muted">{t('intro')}</p>
       </div>
       <fieldset className="grid gap-1.5">
-        <legend className="mb-1.5 text-sm font-semibold">{t('rating')}</legend>
+        <legend className="mb-1.5 font-bold">{t('rating')}</legend>
         <div className="grid grid-cols-5 gap-2">
-          {ratings.map((value) => (
-            <label
-              key={value}
-              className="flex min-h-12 items-center justify-center rounded-xl border border-line bg-white font-bold has-checked:border-forest has-checked:bg-forest has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
-            >
-              <input
-                type="radio"
-                name="rating"
-                value={value}
-                checked={rating === value}
-                onChange={() => {
-                  setRating(value)
-                  edited()
-                }}
-                className="sr-only"
-              />
-              {value}
-            </label>
-          ))}
+          {ratings.map((value) => {
+            const Face = faces[value]
+            return (
+              <label key={value} className="choice min-h-16 flex-col justify-center gap-0.5 px-0 text-muted">
+                <input
+                  type="radio"
+                  disabled={!ready}
+                  name="rating"
+                  value={value}
+                  checked={rating === value}
+                  onChange={() => {
+                    setRating(value)
+                    edited()
+                  }}
+                  className="sr-only"
+                />
+                <Face className="size-7" />
+                {value}
+              </label>
+            )
+          })}
         </div>
         <p className={`text-sm ${badFields.includes('rating') ? 'text-danger' : 'text-muted'}`}>
           {badFields.includes('rating') ? errors('rating') : t('scale')}
         </p>
       </fieldset>
       <div className="grid gap-1.5">
-        <label htmlFor="message" className="text-sm font-semibold">
+        <label htmlFor="message" className="font-bold">
           {t('message')}
         </label>
         <textarea
           id="message"
+          disabled={!ready}
           rows={4}
           className="field py-3"
           value={message}

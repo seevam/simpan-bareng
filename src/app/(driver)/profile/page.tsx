@@ -12,8 +12,7 @@ export default async function ProfilePage() {
   const t = await getTranslations('Profile')
   const common = await getTranslations('Common')
   return (
-    <Screen nav>
-      <h1 className="text-2xl font-extrabold text-forest">{t('title')}</h1>
+    <Screen nav title={t('title')} intro={settings.bikeModel}>
       <SettingsForm
         initial={{
           bikeModel: settings.bikeModel,

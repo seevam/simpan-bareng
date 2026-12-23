@@ -13,7 +13,9 @@ export function AuthProvider({ locale, children }: { locale: Locale; children: R
     <ClerkProvider
       // Clerk is in English by default.
       localization={locale === 'id' ? idID : undefined}
-      appearance={{ variables: { colorPrimary: '#0f3d2e' } }}
+      appearance={{
+        variables: { colorPrimary: '#0f3d2e', borderRadius: '0.75rem', fontFamily: 'var(--font-jakarta), sans-serif' },
+      }}
       afterSignOutUrl="/"
     >
       {children}

@@ -39,6 +39,7 @@ describe('dashboard', () => {
         start: '2026-12-28',
         end: '2027-01-03',
         hasRecords: false,
+        loggedDays: [],
         rides: 0,
         earningsIdr: 0,
         bikeCostsIdr: 0,
@@ -74,6 +75,7 @@ describe('dashboard', () => {
 
   it('shows the balance against the goal, and whether today is logged', async () => {
     await log(today, 0)
+    expect((await getDashboard(db, userId, GOAL, today)).week.loggedDays).toEqual([today])
     await db.savingsEntry.create({ data: { userId, entryDate: toDbDate(today), type: 'add', amountIdr: 45_000 } })
     expect(await getDashboard(db, userId, GOAL, today)).toMatchObject({
       balanceIdr: 45_000,

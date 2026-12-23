@@ -21,16 +21,14 @@ export default async function LogPage({ searchParams }: { searchParams: Promise<
 
   const t = await getTranslations('Log')
   return (
-    <Screen nav>
-      <h1 className="text-2xl font-extrabold text-forest">{t('title')}</h1>
+    <Screen nav title={t('title')}>
       <LogForm
         key={day}
         day={day}
         today={today}
         days={days.map((option) => ({ date: option, logged: byDay.has(option) }))}
-        saved={
-          log && { rides: log.rides, earningsIdr: log.earningsIdr, savingIdr: log.savingsEntry?.amountIdr ?? 0 }
-        }
+        saved={log && { rides: log.rides, earningsIdr: log.earningsIdr, savingIdr: log.savingsEntry?.amountIdr ?? 0 }}
+        goalIdr={user.settings.goalIdr}
         perRideIdr={user.settings.perRideIdr}
       />
     </Screen>

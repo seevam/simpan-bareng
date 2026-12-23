@@ -1,18 +1,21 @@
 'use client'
 
+import { BatteryCharging, Fuel } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition, type FormEvent } from 'react'
 import { DEFAULT_PER_RIDE_IDR, formatWholeNumber, parseIdr, parseWholeNumber } from '@/lib/money'
 import { bikeTypes, checkSettings, type SettingsField, type SettingsInput } from '@/lib/settings'
 import { generalFailure, useSend, type GeneralFailure } from '@/lib/use-send'
-import { Field } from './field'
+import { useReady } from '@/lib/use-ready'
+import { Field, QuickAmounts } from './field'
 import { SubmitArea } from './submit-area'
 
 /** Used once at setup (no `initial`) and again in the profile. */
 export function SettingsForm({ initial }: { initial?: SettingsInput }) {
   const t = useTranslations('Settings')
   const errors = useTranslations('Errors')
+  const ready = useReady()
   const locale = useLocale()
   const router = useRouter()
   const { sending, send } = useSend()
@@ -83,31 +86,42 @@ export function SettingsForm({ initial }: { initial?: SettingsInput }) {
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-5">
-      {field('bikeModel', t('bikeModelHint'))}
-      <fieldset className="grid gap-1.5">
-        <legend className="mb-1.5 text-sm font-semibold">{t('bikeType')}</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {bikeTypes.map((type) => (
-            <label
-              key={type}
-              className="flex min-h-12 items-center gap-2 rounded-xl border border-line bg-white px-3 has-checked:border-forest has-checked:bg-forest-soft"
-            >
-              <input
-                type="radio"
-                name="bikeType"
-                value={type}
-                checked={values.bikeType === type}
-                onChange={() => change('bikeType', type)}
-                className="accent-forest"
-              />
-              {t(type)}
-            </label>
-          ))}
+      <section className="card grid gap-5">
+        <h2 className="text-lg font-extrabold text-forest">{t('bikeSection')}</h2>
+        {field('bikeModel', t('bikeModelHint'))}
+        <fieldset className="grid gap-1.5">
+          <legend className="mb-1.5 font-bold">{t('bikeType')}</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {bikeTypes.map((type) => (
+              <label key={type} className="choice">
+                <input
+                  type="radio"
+                  disabled={!ready}
+                  name="bikeType"
+                  value={type}
+                  checked={values.bikeType === type}
+                  onChange={() => change('bikeType', type)}
+                  className="sr-only"
+                />
+                {type === 'petrol' ? <Fuel className="size-5" /> : <BatteryCharging className="size-5" />}
+                {t(type)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        {field('odometerKm', t('odometerHint'))}
+      </section>
+      <section className="card grid gap-5">
+        <h2 className="text-lg font-extrabold text-forest">{t('goalSection')}</h2>
+        <div className="grid gap-2">
+          {field('goalIdr', t('goalHint'), 'Rp')}
+          <QuickAmounts
+            amounts={[500_000, 1_000_000, 2_000_000]}
+            onPick={(amount) => change('goalIdr', formatWholeNumber(amount))}
+          />
         </div>
-      </fieldset>
-      {field('odometerKm', t('odometerHint'))}
-      {field('goalIdr', t('goalHint'), 'Rp')}
-      {field('perRideIdr', t('perRideHint'), 'Rp')}
+        {field('perRideIdr', t('perRideHint'), 'Rp')}
+      </section>
 
       <SubmitArea
         sending={sending || (moving && !initial)}

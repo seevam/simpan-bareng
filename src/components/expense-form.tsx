@@ -10,7 +10,9 @@ import { newId } from '@/lib/new-id'
 import { useFreshDay } from '@/lib/use-fresh-day'
 import { generalFailure, useSend, type GeneralFailure } from '@/lib/use-send'
 import { DateField } from './date-field'
+import { useReady } from '@/lib/use-ready'
 import { Field } from './field'
+import { categoryIcons } from './icons'
 import { SubmitArea } from './submit-area'
 
 type Props = {
@@ -26,6 +28,7 @@ const detailFields = ['repairType', 'shopName', 'odometerKm', 'note'] as const
 export function ExpenseForm({ today, availableIdr, saved }: Props) {
   const t = useTranslations('Expenses')
   const errors = useTranslations('Errors')
+  const ready = useReady()
   const router = useRouter()
   const { sending, send } = useSend()
   const [moving, startMoving] = useTransition()
@@ -66,7 +69,12 @@ export function ExpenseForm({ today, availableIdr, saved }: Props) {
     const known = ['category', 'amountIdr', 'expenseDate', 'fromFundIdr', ...detailFields] as const
     const bad = known.filter((name) => (fields as string[]).includes(name))
     setFieldErrors(
-      Object.fromEntries(bad.map((name) => [name, errors(name === 'amountIdr' ? 'expenseAmount' : name === 'expenseDate' ? 'entryDate' : name)])),
+      Object.fromEntries(
+        bad.map((name) => [
+          name,
+          errors(name === 'amountIdr' ? 'expenseAmount' : name === 'expenseDate' ? 'entryDate' : name),
+        ]),
+      ),
     )
     if (detailFields.some((name) => (bad as string[]).includes(name))) setShowDetails(true)
     setFailure('check')
@@ -108,24 +116,26 @@ export function ExpenseForm({ today, availableIdr, saved }: Props) {
   return (
     <form onSubmit={submit} noValidate className="grid gap-5">
       <fieldset className="grid gap-1.5">
-        <legend className="mb-1.5 text-sm font-semibold">{t('category')}</legend>
+        <legend className="mb-1.5 font-bold">{t('category')}</legend>
         <div className="grid grid-cols-2 gap-2">
-          {expenseCategories.map((category) => (
-            <label
-              key={category}
-              className="flex min-h-12 items-center gap-2 rounded-xl border border-line bg-white px-3 has-checked:border-forest has-checked:bg-forest-soft"
-            >
-              <input
-                type="radio"
-                name="category"
-                value={category}
-                checked={values.category === category}
-                onChange={() => change('category', category)}
-                className="accent-forest"
-              />
-              {t(category)}
-            </label>
-          ))}
+          {expenseCategories.map((category) => {
+            const Icon = categoryIcons[category]
+            return (
+              <label key={category} className="choice">
+                <input
+                  type="radio"
+                  disabled={!ready}
+                  name="category"
+                  value={category}
+                  checked={values.category === category}
+                  onChange={() => change('category', category)}
+                  className="sr-only"
+                />
+                <Icon className="size-5 shrink-0" />
+                {t(category)}
+              </label>
+            )
+          })}
         </div>
       </fieldset>
       <Field

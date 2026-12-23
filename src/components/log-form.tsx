@@ -1,5 +1,6 @@
 'use client'
 
+import { Check, CircleCheck, PartyPopper } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -9,7 +10,8 @@ import { formatIdr, formatWholeNumber, parseIdr, parseWholeNumber, suggestedSavi
 import { checkDailyLog, MAX_RIDES, type DailyLogInput } from '@/lib/savings'
 import { useFreshDay } from '@/lib/use-fresh-day'
 import { generalFailure, useSend, type GeneralFailure } from '@/lib/use-send'
-import { Field } from './field'
+import { Field, QuickAmounts } from './field'
+import { FundSummary } from './fund-summary'
 import { SubmitArea } from './submit-area'
 
 type Props = {
@@ -19,10 +21,11 @@ type Props = {
   days: { date: IsoDate; logged: boolean }[]
   saved?: DailyLogInput
   perRideIdr: number
+  goalIdr: number
 }
 
 /** Give this a `key` of the day, so choosing another day starts a fresh form. */
-export function LogForm({ day, today, days, saved, perRideIdr }: Props) {
+export function LogForm({ day, today, days, saved, perRideIdr, goalIdr }: Props) {
   const t = useTranslations('Log')
   const common = useTranslations('Common')
   const errors = useTranslations('Errors')
@@ -48,6 +51,14 @@ export function LogForm({ day, today, days, saved, perRideIdr }: Props) {
   const rideCount = parseWholeNumber(rides)
   const suggestion = rideCount !== null && rideCount <= MAX_RIDES ? suggestedSaving(rideCount, perRideIdr) : null
   const saving = ownSaving ?? (suggestion === null ? '' : formatWholeNumber(suggestion))
+
+  function chooseDay(next: IsoDate) {
+    if (next === chosenDay) return
+    startMoving(() => {
+      setChosenDay(next)
+      router.push(`/log?date=${next}`)
+    })
+  }
 
   function edit(field: string, apply: () => void) {
     apply()
@@ -89,7 +100,9 @@ export function LogForm({ day, today, days, saved, perRideIdr }: Props) {
 
   function showBadFields(fields: string[]) {
     const known = ['rides', 'earningsIdr', 'savingIdr', 'date'] as const
-    setFieldErrors(Object.fromEntries(known.filter((name) => fields.includes(name)).map((name) => [name, errors(name)])))
+    setFieldErrors(
+      Object.fromEntries(known.filter((name) => fields.includes(name)).map((name) => [name, errors(name)])),
+    )
     setFailure('check')
   }
 
@@ -106,11 +119,21 @@ export function LogForm({ day, today, days, saved, perRideIdr }: Props) {
 
   if (done) {
     return (
-      <section className="card grid gap-3" role="status">
-        <h2 className="text-xl font-extrabold text-forest">{t('doneTitle')}</h2>
-        <p>{done.savingIdr > 0 ? t('doneSet', { amount: formatIdr(done.savingIdr) }) : t('doneNone')}</p>
-        <p className="font-semibold">{t('balance', { amount: formatIdr(done.balanceIdr) })}</p>
-        {done.goalReached && <p className="font-bold text-forest">{t('goalReached')}</p>}
+      <section className="card grid gap-4" role="status">
+        <div className="grid justify-items-center gap-2 text-center">
+          <CircleCheck className="size-16 text-forest" />
+          <h2 className="text-2xl font-extrabold text-forest">{t('doneTitle')}</h2>
+          <p>{done.savingIdr > 0 ? t('doneSet', { amount: formatIdr(done.savingIdr) }) : t('doneNone')}</p>
+        </div>
+        <div className="rounded-2xl bg-forest p-4 text-white">
+          <FundSummary balanceIdr={done.balanceIdr} goalIdr={goalIdr} />
+        </div>
+        {done.goalReached && (
+          <p className="flex items-center justify-center gap-2 font-bold text-forest">
+            <PartyPopper className="size-6 text-gold-dark" />
+            {t('goalReached')}
+          </p>
+        )}
         <Link href="/savings" className="btn btn-primary">
           {t(done.goalReached ? 'toNextGoal' : 'toSavings')}
         </Link>
@@ -123,53 +146,61 @@ export function LogForm({ day, today, days, saved, perRideIdr }: Props) {
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-5">
-      <div className="grid gap-1.5">
-        <label htmlFor="day" className="text-sm font-semibold">
-          {t('day')}
-        </label>
-        <select
-          id="day"
-          className="field"
-          value={chosenDay}
-          onChange={(event) => {
-            const next = event.target.value
-            startMoving(() => {
-              setChosenDay(next)
-              router.push(`/log?date=${next}`)
-            })
-          }}
-          aria-invalid={fieldErrors.date !== undefined}
-        >
-          {days.map((option) => (
-            <option key={option.date} value={option.date}>
-              {dayLabel(option)}
-            </option>
+      <fieldset className="grid gap-1.5" aria-describedby="day-chosen">
+        <legend className="font-bold">{t('day')}</legend>
+        <div className="mt-1.5 grid grid-cols-8 gap-1">
+          {days.toReversed().map((option) => (
+            <button
+              key={option.date}
+              type="button"
+              aria-label={dayLabel(option)}
+              aria-pressed={option.date === chosenDay}
+              onClick={() => chooseDay(option.date)}
+              className="grid min-h-16 content-center justify-items-center rounded-xl border-2 border-line bg-white text-xs text-muted aria-pressed:border-forest aria-pressed:bg-forest aria-pressed:text-white"
+            >
+              {format.dateTime(toDbDate(option.date), { weekday: 'short' })}
+              <span className="text-base font-extrabold">{Number(option.date.slice(8))}</span>
+              {option.logged ? <Check className="size-3.5" strokeWidth={4} /> : <span className="h-3.5" />}
+            </button>
           ))}
-        </select>
+        </div>
+        <p id="day-chosen" className="text-sm font-semibold text-forest">
+          {dayLabel(days.find(({ date }) => date === chosenDay) ?? { date: chosenDay, logged: false })}
+        </p>
         <p role="status" className="text-sm text-muted empty:hidden">
           {moving && common('loading')}
         </p>
         {fieldErrors.date && <p className="text-sm text-danger">{fieldErrors.date}</p>}
-      </div>
+      </fieldset>
       <Field
         id="rides"
         label={t('rides')}
         error={fieldErrors.rides}
         numeric
+        stepUpTo={MAX_RIDES}
         value={rides}
         onChange={(value) => edit('rides', () => setRides(value))}
       />
-      <Field
-        id="earningsIdr"
-        label={t('earningsIdr')}
-        hint={t('earningsHint')}
-        error={fieldErrors.earningsIdr}
-        prefix="Rp"
-        numeric
-        value={earnings}
-        onChange={(value) => edit('earningsIdr', () => setEarnings(value))}
-      />
-      <div className="grid gap-1">
+      <div className="grid gap-2">
+        <Field
+          id="earningsIdr"
+          label={t('earningsIdr')}
+          hint={t('earningsHint')}
+          error={fieldErrors.earningsIdr}
+          prefix="Rp"
+          numeric
+          value={earnings}
+          onChange={(value) => edit('earningsIdr', () => setEarnings(value))}
+        />
+        <QuickAmounts
+          add
+          amounts={[10_000, 50_000, 100_000]}
+          onPick={(amount) =>
+            edit('earningsIdr', () => setEarnings(formatWholeNumber((parseIdr(earnings) ?? 0) + amount)))
+          }
+        />
+      </div>
+      <div className="grid gap-1 rounded-2xl bg-lime-soft p-4">
         <Field
           id="savingIdr"
           label={t('savingIdr')}

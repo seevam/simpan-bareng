@@ -18,13 +18,17 @@
     "yesDelete": "Ya, hapus",
     "cancel": "Batal",
     "admin": "Buka halaman admin",
-    "deleting": "Menghapus…"
+    "deleting": "Menghapus…",
+    "less": "Kurangi satu",
+    "more": "Tambah satu"
   },
   "Landing": {
     "promise": "Siapkan dana servis motor dari setiap order.",
-    "body": "Catat order dan penghasilanmu, sisihkan sedikit setiap hari, dan pantau biaya motormu.",
     "signUp": "Daftar gratis",
-    "signIn": "Sudah punya akun? Masuk"
+    "signIn": "Sudah punya akun? Masuk",
+    "pointLog": "Catat order dan penghasilan dalam 30 detik",
+    "pointSave": "Sisihkan sedikit setiap hari untuk servis",
+    "pointCosts": "Lihat berapa biaya motormu tiap minggu"
   },
   "Consent": {
     "title": "Sebelum mulai",
@@ -51,12 +55,14 @@
     "odometerKm": "Kilometer saat ini",
     "odometerHint": "Lihat angka di spidometer",
     "goalIdr": "Target dana servis",
-    "goalHint": "Contoh: 1.000.000",
+    "goalHint": "Ketik jumlahnya atau pilih di bawah",
     "perRideIdr": "Sisihkan per order",
     "perRideHint": "Dipakai untuk menyarankan jumlah yang disisihkan setiap hari",
     "start": "Mulai",
     "save": "Simpan perubahan",
-    "saved": "Perubahan tersimpan."
+    "saved": "Perubahan tersimpan.",
+    "bikeSection": "Motormu",
+    "goalSection": "Dana servismu"
   },
   "Errors": {
     "bikeModel": "Isi merek dan tipe motor, maksimal 60 huruf.",
@@ -103,7 +109,9 @@
     "weekCosts": "Biaya motor",
     "costShare": "Biaya motor adalah {percent}% dari penghasilanmu minggu ini.",
     "weekEmpty": "Belum ada catatan minggu ini.",
-    "nextGoal": "Target tercapai! Pasang target berikutnya"
+    "nextGoal": "Target tercapai! Pasang target berikutnya",
+    "dayLogged": "{day}, sudah dicatat",
+    "dayMissing": "{day}, belum dicatat"
   },
   "Profile": {
     "title": "Profil",
@@ -120,7 +128,7 @@
     "day": "Hari",
     "today": "Hari ini, {date}",
     "yesterday": "Kemarin, {date}",
-    "logged": "{day} ✓",
+    "logged": "{day}, sudah dicatat",
     "rides": "Jumlah order",
     "earningsIdr": "Penghasilan",
     "earningsHint": "Total hari itu, sebelum dikurangi biaya",
@@ -133,10 +141,9 @@
     "doneTitle": "Tercatat!",
     "doneSet": "{amount} tercatat sebagai dana servis. Sisihkan sekarang di rekening, e-wallet, atau tunai milikmu sendiri.",
     "doneNone": "Tidak ada dana yang disisihkan untuk hari ini.",
-    "balance": "Dana servis tercatat: {amount}",
     "toSavings": "Lihat dana servis",
     "edit": "Ubah catatan ini",
-    "goalReached": "Target tercapai! 🎉",
+    "goalReached": "Target tercapai!",
     "toNextGoal": "Pasang target berikutnya"
   },
   "Savings": {
@@ -159,7 +166,7 @@
     "manualUse": "Dipakai",
     "confirmDelete": "Hapus catatan ini?",
     "more": "Tampilkan lebih banyak",
-    "goalTitle": "Target tercapai! 🎉",
+    "goalTitle": "Target tercapai!",
     "goalBody": "Kamu sudah menyisihkan {goal}. Dana ini tetap tercatat. Berapa target berikutnya?",
     "nextGoal": "Target berikutnya",
     "saveGoal": "Pasang target baru",

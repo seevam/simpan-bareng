@@ -1,5 +1,6 @@
 'use client'
 
+import { useReady } from '@/lib/use-ready'
 import { addDays, RECORD_BACKFILL_DAYS, type IsoDate } from '@/lib/dates'
 
 type Props = {
@@ -12,14 +13,16 @@ type Props = {
 }
 
 export function DateField({ id, label, error, today, value, onChange }: Props) {
+  const ready = useReady()
   return (
     <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-sm font-semibold">
+      <label htmlFor={id} className="font-bold">
         {label}
       </label>
       <input
         id={id}
         type="date"
+        disabled={!ready}
         className="field"
         min={addDays(today, -RECORD_BACKFILL_DAYS)}
         max={today}

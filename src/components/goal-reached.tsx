@@ -1,5 +1,6 @@
 'use client'
 
+import { PartyPopper } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition, type FormEvent } from 'react'
@@ -36,8 +37,11 @@ export function GoalReached({ settings, balanceIdr }: { settings: SettingsInput;
   }
 
   return (
-    <form onSubmit={submit} noValidate className="card grid gap-3 border-gold">
-      <h2 className="text-lg font-extrabold text-forest">{t('goalTitle')}</h2>
+    <form onSubmit={submit} noValidate className="card grid gap-3 border-gold bg-gold-soft">
+      <h2 className="flex items-center gap-2 text-lg font-extrabold text-forest">
+        <PartyPopper className="size-6 text-gold-dark" />
+        {t('goalTitle')}
+      </h2>
       <p>{t('goalBody', { goal: formatIdr(settings.goalIdr) })}</p>
       <Field
         id="nextGoal"

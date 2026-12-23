@@ -1,5 +1,6 @@
 'use client'
 
+import { Minus, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
@@ -20,11 +21,13 @@ export function EntryActions({ balanceIdr, today }: { balanceIdr: number; today:
   const [open, setOpen] = useState<EntryType | null>(null)
   if (open) return <EntryForm type={open} balanceIdr={balanceIdr} today={today} onClose={() => setOpen(null)} />
   return (
-    <div className="grid gap-3">
-      <button type="button" className="btn btn-primary" onClick={() => setOpen('add')}>
+    <div className="grid grid-cols-2 gap-3">
+      <button type="button" className="btn btn-primary flex-col py-3" onClick={() => setOpen('add')}>
+        <Plus className="size-6" />
         {t('add')}
       </button>
-      <button type="button" className="btn btn-quiet" onClick={() => setOpen('use')}>
+      <button type="button" className="btn btn-quiet flex-col py-3" onClick={() => setOpen('use')}>
+        <Minus className="size-6" />
         {t('use')}
       </button>
     </div>
