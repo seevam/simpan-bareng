@@ -16,7 +16,8 @@
     "expenses": "Biaya",
     "delete": "Hapus",
     "yesDelete": "Ya, hapus",
-    "cancel": "Batal"
+    "cancel": "Batal",
+    "admin": "Buka halaman admin"
   },
   "Landing": {
     "promise": "Siapkan dana servis motor dari setiap order.",
@@ -85,7 +86,9 @@
     "repairType": "Maksimal 60 huruf.",
     "shopName": "Maksimal 60 huruf.",
     "note": "Maksimal 300 huruf.",
-    "notDeleted": "Belum terhapus. Periksa koneksi, lalu coba lagi."
+    "notDeleted": "Belum terhapus. Periksa koneksi, lalu coba lagi.",
+    "rating": "Pilih angka 1 sampai 5.",
+    "message": "Maksimal 1.000 huruf."
   },
   "Home": {
     "logToday": "Catat hari ini",
@@ -192,5 +195,40 @@
     "update": "Simpan perubahan",
     "confirmDelete": "Hapus biaya ini?",
     "confirmDeleteWithFund": "Hapus biaya ini? Dana servis yang dipakai akan kembali ke total tercatat."
+  },
+  "Feedback": {
+    "title": "Beri masukan",
+    "intro": "Apa yang membantu? Apa yang menyulitkan? Tim Freewheel membaca semuanya.",
+    "rating": "Seberapa berguna Freewheel untukmu?",
+    "scale": "1 = tidak berguna, 5 = sangat berguna",
+    "message": "Pesan (boleh dikosongkan)",
+    "send": "Kirim masukan",
+    "thanks": "Terima kasih! Masukanmu sudah terkirim."
+  },
+  "Admin": {
+    "title": "Admin",
+    "back": "Ke aplikasi",
+    "intro": "Akun admin dan akun uji tidak dihitung.",
+    "registered": "Pengemudi terdaftar",
+    "registeredNote": "Sudah menyelesaikan pengaturan awal",
+    "active": "Pengemudi aktif minggu ini",
+    "activeNote": "Punya minimal satu catatan harian atau biaya",
+    "week2": "Kembali di minggu ke-2",
+    "week2Note": "{returned} dari {eligible} pengemudi aktif pada hari ke-7 sampai 13 setelah mendaftar",
+    "week2None": "Belum ada pengemudi yang terdaftar selama 14 hari",
+    "saved": "Dana disisihkan",
+    "savedNote": "Dicatat sendiri oleh pengemudi, total sejak awal",
+    "repairs": "Perbaikan terbantu",
+    "repairsNote": "Dibayar sebagian atau penuh dari dana servis, dari {repairs} perbaikan",
+    "weeksTitle": "Per minggu",
+    "week": "Minggu",
+    "weekActive": "Aktif",
+    "weekDays": "Hari dicatat",
+    "weeksNote": "Hari dicatat = rata-rata hari dengan catatan harian per pengemudi aktif. Minggu teratas masih berjalan. Tanggal sebelum pengemudi mendaftar tidak dihitung.",
+    "feedback": "Masukan pengemudi",
+    "noFeedback": "Belum ada masukan.",
+    "rated": "Nilai {rating} dari 5",
+    "noName": "Tanpa nama",
+    "more": "Tampilkan lebih banyak"
   }
 }

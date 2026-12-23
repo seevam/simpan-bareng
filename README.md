@@ -25,6 +25,17 @@ In the [Clerk dashboard](https://dashboard.clerk.com):
 2. Copy the development API keys into `.env`.
 3. Once the app has a public address, add a webhook to `/api/webhooks/clerk` for `user.created`, `user.updated` and `user.deleted`, and set its signing secret. Sign-up works locally without it.
 
+### Team accounts
+
+Sign up in the app first, then run SQL on the database. `clerk_id` is the user ID in the Clerk dashboard.
+
+```sql
+-- Opens /admin, linked from Profile. Admins are left out of the usage numbers.
+UPDATE users SET role = 'admin' WHERE clerk_id = 'user_...';
+-- Test drivers are left out too, and their feedback is hidden.
+UPDATE users SET is_test = true WHERE clerk_id = 'user_...';
+```
+
 ## Checks
 
 ```bash

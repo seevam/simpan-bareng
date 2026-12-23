@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server'
+import { AppOpened } from './app-opened'
 import { LanguageSwitch } from './language-switch'
 import { MainNav } from './main-nav'
 
@@ -22,7 +23,12 @@ export async function Screen({
       </header>
       <main className={`flex flex-1 flex-col gap-5 py-6 ${center ? 'justify-center' : ''}`}>{children}</main>
       <footer className="rounded-2xl bg-forest-soft px-4 py-3 text-sm text-forest">{t('notHoldingMoney')}</footer>
-      {nav && <MainNav />}
+      {nav && (
+        <>
+          <MainNav />
+          <AppOpened />
+        </>
+      )}
     </div>
   )
 }

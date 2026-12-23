@@ -1,12 +1,14 @@
 import { getTranslations } from 'next-intl/server'
+import Link from 'next/link'
 import { DeleteAccount } from '@/components/delete-account'
+import { FeedbackForm } from '@/components/feedback-form'
 import { Screen } from '@/components/screen'
 import { SettingsForm } from '@/components/settings-form'
 import { SignOutButton } from '@/components/sign-out-button'
 import { requireDriver } from '@/server/session'
 
 export default async function ProfilePage() {
-  const { settings } = await requireDriver()
+  const { settings, role } = await requireDriver()
   const t = await getTranslations('Profile')
   const common = await getTranslations('Common')
   return (
@@ -21,7 +23,12 @@ export default async function ProfilePage() {
           perRideIdr: settings.perRideIdr,
         }}
       />
-      <hr className="border-line" />
+      <FeedbackForm />
+      {role === 'admin' && (
+        <Link href="/admin" className="btn btn-quiet">
+          {common('admin')}
+        </Link>
+      )}
       <SignOutButton>{common('signOut')}</SignOutButton>
       <DeleteAccount />
     </Screen>

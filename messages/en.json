@@ -16,7 +16,8 @@
     "expenses": "Costs",
     "delete": "Delete",
     "yesDelete": "Yes, delete",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "admin": "Open admin page"
   },
   "Landing": {
     "promise": "Build your bike repair fund with every ride.",
@@ -85,7 +86,9 @@
     "repairType": "Up to 60 characters.",
     "shopName": "Up to 60 characters.",
     "note": "Up to 300 characters.",
-    "notDeleted": "Not deleted yet. Check your connection and try again."
+    "notDeleted": "Not deleted yet. Check your connection and try again.",
+    "rating": "Choose a number from 1 to 5.",
+    "message": "Up to 1,000 characters."
   },
   "Home": {
     "logToday": "Log today",
@@ -192,5 +195,40 @@
     "update": "Save changes",
     "confirmDelete": "Delete this cost?",
     "confirmDeleteWithFund": "Delete this cost? The money used from the repair fund goes back into your recorded total."
+  },
+  "Feedback": {
+    "title": "Give feedback",
+    "intro": "What helps? What gets in your way? The Freewheel team reads everything.",
+    "rating": "How useful is Freewheel to you?",
+    "scale": "1 = not useful, 5 = very useful",
+    "message": "Message (optional)",
+    "send": "Send feedback",
+    "thanks": "Thank you! Your feedback was sent."
+  },
+  "Admin": {
+    "title": "Admin",
+    "back": "To the app",
+    "intro": "Admin and test accounts are not counted.",
+    "registered": "Registered drivers",
+    "registeredNote": "Finished setup",
+    "active": "Active drivers this week",
+    "activeNote": "Have at least one daily log or cost",
+    "week2": "Week 2 return rate",
+    "week2Note": "{returned} of {eligible} drivers were active 7 to 13 days after signing up",
+    "week2None": "No driver has been signed up for 14 days yet",
+    "saved": "Savings recorded",
+    "savedNote": "Recorded by drivers themselves, all time",
+    "repairs": "Repairs covered",
+    "repairsNote": "Paid at least partly from the fund, out of {repairs} repairs",
+    "weeksTitle": "By week",
+    "week": "Week",
+    "weekActive": "Active",
+    "weekDays": "Days logged",
+    "weeksNote": "Days logged = average days with a daily log per active driver. The top week is still running. Dates before a driver signed up are not counted.",
+    "feedback": "Driver feedback",
+    "noFeedback": "No feedback yet.",
+    "rated": "Rated {rating} out of 5",
+    "noName": "No name",
+    "more": "Show more"
   }
 }

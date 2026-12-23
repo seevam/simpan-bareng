@@ -1,7 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { auth } from '@clerk/nextjs/server'
-import { redirect } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { getDb } from '@/lib/db'
 import { syncFromClerk } from './clerk'
 
@@ -25,4 +25,11 @@ export async function requireDriver() {
   const user = await requireUser()
   if (!user.consentedAt || !user.settings) redirect('/setup')
   return { ...user, settings: user.settings }
+}
+
+/** For the admin page. Anyone else gets "not found", so the page does not reveal itself. */
+export async function requireAdmin() {
+  const user = await requireUser()
+  if (user.role !== 'admin') notFound()
+  return user
 }
