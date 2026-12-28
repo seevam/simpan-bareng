@@ -34,6 +34,15 @@ body {
   outline-color: var(--color-lime);
 }
 
+html {
+  scroll-padding-top: 1rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 ::selection {
   background: var(--color-lime);
   color: var(--color-forest);
@@ -62,6 +71,9 @@ body {
   }
   .section-title {
     @apply text-lg leading-snug font-extrabold text-forest;
+  }
+  .landing-title {
+    @apply text-2xl leading-tight font-extrabold text-balance text-forest lg:text-4xl;
   }
   .link {
     @apply inline-flex min-h-11 items-center gap-1 font-bold text-forest underline underline-offset-4;

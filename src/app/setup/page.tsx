@@ -11,7 +11,7 @@ import { hasConsented } from '@/lib/consent'
 import { requireUser } from '@/server/session'
 
 /** Where a feature on the landing page leads once the bike is set up. */
-const destinations = ['home', 'bike', 'savings', 'log'] as const
+const destinations = ['home', 'bike', 'savings', 'log', 'week'] as const
 
 export default async function SetupPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
   const user = await requireUser()
