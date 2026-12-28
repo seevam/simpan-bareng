@@ -1,4 +1,5 @@
 import 'server-only'
+import { hasConsented } from '@/lib/consent'
 import { EntryNotFound, InsufficientBalance } from './savings'
 import { getUser } from './session'
 
@@ -16,7 +17,7 @@ export async function withUser(handler: (user: ApiUser) => Promise<Response>): P
 
 /** As withUser, but answers 403 until the driver has accepted the consent note. */
 export async function withConsent(handler: (user: ApiUser) => Promise<Response>): Promise<Response> {
-  return withUser(async (user) => (user.consentedAt ? handler(user) : apiError(403, 'consent_required')))
+  return withUser(async (user) => (hasConsented(user) ? handler(user) : apiError(403, 'consent_required')))
 }
 
 /** Runs a change to the savings and turns its known failures into answers. */
@@ -30,4 +31,13 @@ export async function answerSavings(change: () => Promise<object>): Promise<Resp
     if (error instanceof EntryNotFound) return apiError(404, 'not_found')
     throw error
   }
+}
+
+/** As withConsent, but answers 409 until setup is finished. */
+export async function withDriver(
+  handler: (user: ApiUser & { settings: NonNullable<ApiUser['settings']> }) => Promise<Response>,
+): Promise<Response> {
+  return withConsent(async ({ settings, ...user }) =>
+    settings ? handler({ ...user, settings }) : apiError(409, 'setup_required'),
+  )
 }

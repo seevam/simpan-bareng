@@ -6,11 +6,12 @@ import { Screen } from '@/components/screen'
 import { isUuid } from '@/lib/check'
 import { fromDbDate, monthOf, todayInJakarta } from '@/lib/dates'
 import { getDb } from '@/lib/db'
+import { getPrices } from '@/server/bike'
 import { getBalance } from '@/server/savings'
 import { requireDriver } from '@/server/session'
 
 export default async function EditExpensePage({ params }: { params: Promise<{ id: string }> }) {
-  const { id: userId } = await requireDriver()
+  const { id: userId, settings } = await requireDriver()
   const { id } = await params
   const db = getDb()
   const expense = isUuid(id)
@@ -29,12 +30,15 @@ export default async function EditExpensePage({ params }: { params: Promise<{ id
         key={today}
         today={today}
         availableIdr={(await getBalance(db, userId)) + fromFundIdr}
+        bikeType={settings.bikeType}
+        prices={Object.fromEntries(await getPrices(db))}
         saved={{
           id: expense.id,
           category: expense.category,
           amountIdr: expense.amountIdr,
           expenseDate,
           fromFundIdr,
+          serviceItem: expense.serviceItem,
           repairType: expense.repairType,
           shopName: expense.shopName,
           odometerKm: expense.odometerKm,

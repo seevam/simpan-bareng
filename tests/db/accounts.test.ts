@@ -54,7 +54,9 @@ function signIn(clerkId: string, name: string | null = null) {
 function sendWebhook(type: string, id: string, { forged = false } = {}) {
   const body = JSON.stringify({ type, object: 'event', data: { id, object: 'user' } })
   const timestamp = Math.floor(Date.now() / 1000)
-  const signature = createHmac('sha256', forged ? 'wrong' : secret).update(`msg_1.${timestamp}.${body}`).digest('base64')
+  const signature = createHmac('sha256', forged ? 'wrong' : secret)
+    .update(`msg_1.${timestamp}.${body}`)
+    .digest('base64')
   return webhook.POST(
     new NextRequest('http://test/api/webhooks/clerk', {
       method: 'POST',
@@ -83,7 +85,12 @@ describe('signing up', () => {
 
   it('creates one user when the webhook and several requests arrive together', async () => {
     signIn('budi')
-    const answers = await Promise.all([sendWebhook('user.created', 'budi'), settings.GET(), settings.GET(), settings.GET()])
+    const answers = await Promise.all([
+      sendWebhook('user.created', 'budi'),
+      settings.GET(),
+      settings.GET(),
+      settings.GET(),
+    ])
     expect(answers.map(({ status }) => status)).toEqual([200, 200, 200, 200])
     expect(await db.user.count()).toBe(1)
     expect(await eventNames()).toEqual(['signup_completed'])
@@ -156,7 +163,9 @@ describe('setup', () => {
     signIn('sari')
     await consent.POST()
     await put({ ...beat, bikeModel: 'Vario', userId: budi.id, id: budi.id })
-    expect(await db.driverSettings.findUnique({ where: { userId: budi.id } })).toMatchObject({ bikeModel: 'Honda Beat' })
+    expect(await db.driverSettings.findUnique({ where: { userId: budi.id } })).toMatchObject({
+      bikeModel: 'Honda Beat',
+    })
     expect((await (await settings.GET()).json()).settings.bikeModel).toBe('Vario')
   })
 })
@@ -184,4 +193,14 @@ describe('deleting an account', () => {
     await expect(account.DELETE()).rejects.toThrow('unreachable')
     expect(await db.user.count()).toBe(1)
   })
+})
+
+it('asks a driver who accepted an older consent note again', async () => {
+  signIn('budi')
+  await consent.POST()
+  await db.user.updateMany({ data: { consentVersion: 1, consentedAt: new Date('2026-12-01') } })
+  expect((await put(beat)).status).toBe(403)
+  await consent.POST()
+  expect((await put(beat)).status).toBe(200)
+  expect((await db.user.findFirstOrThrow()).consentedAt!.getFullYear()).toBe(new Date().getFullYear())
 })

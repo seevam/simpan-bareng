@@ -12,7 +12,7 @@ import { Field, QuickAmounts } from './field'
 import { SubmitArea } from './submit-area'
 
 /** Used once at setup (no `initial`) and again in the profile. */
-export function SettingsForm({ initial }: { initial?: SettingsInput }) {
+export function SettingsForm({ initial, next = '/home' }: { initial?: SettingsInput; next?: string }) {
   const t = useTranslations('Settings')
   const errors = useTranslations('Errors')
   const ready = useReady()
@@ -58,7 +58,7 @@ export function SettingsForm({ initial }: { initial?: SettingsInput }) {
     if (result.ok) {
       if (initial) setSaved(true)
       startMoving(() => {
-        if (!initial) router.replace('/home')
+        if (!initial) router.replace(next)
         router.refresh()
       })
     } else if (result.reason === 'invalid') {

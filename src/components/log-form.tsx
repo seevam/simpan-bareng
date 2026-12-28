@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, CircleCheck, PartyPopper } from 'lucide-react'
+import { Check, CircleCheck, Fuel, PartyPopper } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -12,6 +12,8 @@ import { useFreshDay } from '@/lib/use-fresh-day'
 import { generalFailure, useSend, type GeneralFailure } from '@/lib/use-send'
 import { Field, QuickAmounts } from './field'
 import { FundSummary } from './fund-summary'
+import { ReminderToggle } from './reminder-toggle'
+import { ScreenshotReader } from './screenshot-reader'
 import { SubmitArea } from './submit-area'
 
 type Props = {
@@ -22,10 +24,13 @@ type Props = {
   saved?: DailyLogInput
   perRideIdr: number
   goalIdr: number
+  canReadScreenshots: boolean
+  /** Null when reminders are not set up. */
+  pushKey: string | null
 }
 
 /** Give this a `key` of the day, so choosing another day starts a fresh form. */
-export function LogForm({ day, today, days, saved, perRideIdr, goalIdr }: Props) {
+export function LogForm({ day, today, days, saved, perRideIdr, goalIdr, canReadScreenshots, pushKey }: Props) {
   const t = useTranslations('Log')
   const common = useTranslations('Common')
   const errors = useTranslations('Errors')
@@ -119,28 +124,41 @@ export function LogForm({ day, today, days, saved, perRideIdr, goalIdr }: Props)
 
   if (done) {
     return (
-      <section className="card grid gap-4" role="status">
-        <div className="grid justify-items-center gap-2 text-center">
-          <CircleCheck className="size-16 text-forest" />
-          <h2 className="text-2xl font-extrabold text-forest">{t('doneTitle')}</h2>
-          <p>{done.savingIdr > 0 ? t('doneSet', { amount: formatIdr(done.savingIdr) }) : t('doneNone')}</p>
-        </div>
-        <div className="rounded-2xl bg-forest p-4 text-white">
-          <FundSummary balanceIdr={done.balanceIdr} goalIdr={goalIdr} />
-        </div>
-        {done.goalReached && (
-          <p className="flex items-center justify-center gap-2 font-bold text-forest">
-            <PartyPopper className="size-6 text-gold-dark" />
-            {t('goalReached')}
-          </p>
-        )}
-        <Link href="/savings" className="btn btn-primary">
-          {t(done.goalReached ? 'toNextGoal' : 'toSavings')}
-        </Link>
-        <button type="button" className="btn btn-quiet" onClick={() => setDone(null)}>
-          {t('edit')}
-        </button>
-      </section>
+      <>
+        <section className="card grid gap-4" role="status">
+          <div className="grid justify-items-center gap-2 text-center">
+            <CircleCheck className="size-16 text-forest" />
+            <h2 className="text-2xl font-extrabold text-forest">{t('doneTitle')}</h2>
+            <p>{done.savingIdr > 0 ? t('doneSet', { amount: formatIdr(done.savingIdr) }) : t('doneNone')}</p>
+          </div>
+          <div className="rounded-2xl bg-forest p-4 text-white">
+            <FundSummary ride balanceIdr={done.balanceIdr} goalIdr={goalIdr} />
+          </div>
+          {done.goalReached && (
+            <p className="flex items-center justify-center gap-2 font-bold text-forest">
+              <PartyPopper className="size-6 text-gold-dark" />
+              {t('goalReached')}
+            </p>
+          )}
+          {done.goalReached ? (
+            <Link href="/savings" className="btn btn-primary">
+              {t('toNextGoal')}
+            </Link>
+          ) : (
+            <Link href={`/expenses/new?category=fuel&date=${day}`} className="btn btn-primary">
+              <Fuel className="size-5" />
+              {t('addFuel')}
+            </Link>
+          )}
+          <Link href="/home" className="btn btn-quiet">
+            {t('toHome')}
+          </Link>
+          <button type="button" className="link justify-self-center" onClick={() => setDone(null)}>
+            {t('edit')}
+          </button>
+        </section>
+        {pushKey && <ReminderToggle onlyOffer publicKey={pushKey} />}
+      </>
     )
   }
 
@@ -172,6 +190,15 @@ export function LogForm({ day, today, days, saved, perRideIdr, goalIdr }: Props)
         </p>
         {fieldErrors.date && <p className="text-sm text-danger">{fieldErrors.date}</p>}
       </fieldset>
+      {canReadScreenshots && (
+        <ScreenshotReader
+          onFound={(found) => {
+            const { rides: foundRides, earningsIdr } = found
+            if (foundRides !== null) edit('rides', () => setRides(formatWholeNumber(foundRides)))
+            if (earningsIdr !== null) edit('earningsIdr', () => setEarnings(formatWholeNumber(earningsIdr)))
+          }}
+        />
+      )}
       <Field
         id="rides"
         label={t('rides')}

@@ -49,36 +49,55 @@ enum ExpenseCategory {
   @@map("expense_category")
 }
 
-model User {
-  id          String    @id @default(uuid()) @db.Uuid
-  clerkId     String    @unique @map("clerk_id")
-  name        String?
-  language    Language  @default(id)
-  role        Role      @default(driver)
-  /// Test accounts are left out of every usage number, as admins are.
-  isTest      Boolean   @default(false) @map("is_test")
-  consentedAt DateTime? @map("consented_at") @db.Timestamptz(3)
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+enum ServiceItem {
+  engine_oil
+  gear_oil
+  spark_plug
+  air_filter
+  brake_pads
+  v_belt
 
-  settings       DriverSettings?
-  dailyLogs      DailyLog[]
-  savingsEntries SavingsEntry[]
-  expenses       Expense[]
-  feedback       Feedback[]
-  events         Event[]
+  @@map("service_item")
+}
+
+model User {
+  id             String    @id @default(uuid()) @db.Uuid
+  clerkId        String    @unique @map("clerk_id")
+  name           String?
+  language       Language  @default(id)
+  role           Role      @default(driver)
+  /// Test accounts are left out of every usage number, as admins are.
+  isTest         Boolean   @default(false) @map("is_test")
+  consentedAt    DateTime? @map("consented_at") @db.Timestamptz(3)
+  /// Which version of the consent note was accepted (see src/lib/consent.ts).
+  consentVersion Int       @default(1) @map("consent_version")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  settings          DriverSettings?
+  dailyLogs         DailyLog[]
+  savingsEntries    SavingsEntry[]
+  expenses          Expense[]
+  feedback          Feedback[]
+  events            Event[]
+  servicePlans      ServicePlan[]
+  pushSubscriptions PushSubscription[]
 
   @@map("users")
 }
 
 model DriverSettings {
-  id         String   @id @default(uuid()) @db.Uuid
-  userId     String   @unique @map("user_id") @db.Uuid
-  bikeModel  String   @map("bike_model")
-  bikeType   BikeType @default(petrol) @map("bike_type")
-  odometerKm Int      @map("odometer_km")
-  goalIdr    Int      @map("goal_idr")
-  perRideIdr Int      @default(3000) @map("per_ride_idr")
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @unique @map("user_id") @db.Uuid
+  bikeModel       String   @map("bike_model")
+  bikeType        BikeType @default(petrol) @map("bike_type")
+  odometerKm      Int      @map("odometer_km")
+  /// The day odometerKm was read. Later rides are added to it as an estimate.
+  odometerDate    DateTime @map("odometer_date") @db.Date
+  /// All riding divided by rides, in tenths of a km. Adjusts itself with each new reading.
+  kmPerRideTenths Int      @default(50) @map("km_per_ride_tenths")
+  goalIdr         Int      @map("goal_idr")
+  perRideIdr      Int      @default(3000) @map("per_ride_idr")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -125,6 +144,7 @@ model Expense {
   expenseDate DateTime        @map("expense_date") @db.Date
   category    ExpenseCategory
   amountIdr   Int             @map("amount_idr")
+  serviceItem ServiceItem?    @map("service_item")
   repairType  String?         @map("repair_type")
   shopName    String?         @map("shop_name")
   odometerKm  Int?            @map("odometer_km")
@@ -136,6 +156,37 @@ model Expense {
 
   @@index([userId, expenseDate])
   @@map("expenses")
+}
+
+/// What the driver changed about one service reminder. Without a row, the defaults apply.
+model ServicePlan {
+  userId     String      @map("user_id") @db.Uuid
+  item       ServiceItem
+  intervalKm Int         @map("interval_km")
+  /// Where the odometer stood last time. Expenses with this service item count too.
+  doneKm     Int?        @map("done_km")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, item])
+  @@map("service_plans")
+}
+
+/// One browser that agreed to notifications.
+model PushSubscription {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  endpoint      String    @unique
+  p256dh        String
+  auth          String
+  lastSentOn    DateTime? @map("last_sent_on") @db.Date
+  lastServiceOn DateTime? @map("last_service_on") @db.Date
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
 }
 
 model Feedback {

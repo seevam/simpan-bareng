@@ -22,9 +22,14 @@ async function addUser(clerkId: string, joined = '2026-12-21', extra: object = {
     data: {
       clerkId,
       consentedAt: new Date(),
+      consentVersion: 2,
       createdAt: new Date(`${joined}T09:00:00+07:00`),
       ...extra,
-      ...(setUp && { settings: { create: { bikeModel: 'Beat', odometerKm: 0, goalIdr: 100_000 } } }),
+      ...(setUp && {
+        settings: {
+          create: { bikeModel: 'Beat', odometerKm: 0, odometerDate: new Date('2026-01-01'), goalIdr: 100_000 },
+        },
+      }),
     },
   })
   return user.id
@@ -59,7 +64,12 @@ describe('usage numbers', () => {
     const metrics = await getMetrics(db, today)
     expect(metrics).toMatchObject({ registered: 0, savedIdr: 0, repairs: 0, repairsCovered: 0, week2: { eligible: 0 } })
     expect(metrics.weeks).toHaveLength(8)
-    expect(metrics.weeks[0]).toEqual({ start: '2026-12-21', end: '2026-12-27', activeDrivers: 0, averageDaysLogged: null })
+    expect(metrics.weeks[0]).toEqual({
+      start: '2026-12-21',
+      end: '2026-12-27',
+      activeDrivers: 0,
+      averageDaysLogged: null,
+    })
     expect(metrics.weeks[7]!.start).toBe('2026-11-02')
   })
 
@@ -88,7 +98,11 @@ describe('usage numbers', () => {
   })
 
   it('count active drivers and average days logged per week', async () => {
-    const [a, b, c] = [await addUser('a', '2026-12-14'), await addUser('b', '2026-12-14'), await addUser('c', '2026-12-14')]
+    const [a, b, c] = [
+      await addUser('a', '2026-12-14'),
+      await addUser('b', '2026-12-14'),
+      await addUser('c', '2026-12-14'),
+    ]
     // Last week: a logs 3 days and spends once, b only spends twice. (3 + 0) / 2 = 1.5
     await log(a, '2026-12-14')
     await log(a, '2026-12-16')
@@ -186,7 +200,10 @@ describe('app_opened', () => {
     await opened.POST()
     await opened.POST()
     expect(await db.event.count({ where: { name: 'app_opened' } })).toBe(1)
-    await db.event.updateMany({ where: { userId: id }, data: { createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000) } })
+    await db.event.updateMany({
+      where: { userId: id },
+      data: { createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+    })
     await opened.POST()
     expect(await db.event.count({ where: { name: 'app_opened' } })).toBe(2)
   })

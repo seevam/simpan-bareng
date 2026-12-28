@@ -17,10 +17,10 @@ export function useSend() {
   const [sending, setSending] = useState(false)
   return {
     sending,
-    async send(method: string, path: string, body?: unknown) {
+    async send(method: string, path: string, body?: unknown, timeoutMs?: number) {
       setSending(true)
       try {
-        return await send(() => getToken({ skipCache: true }), method, path, body)
+        return await send(() => getToken({ skipCache: true }), method, path, body, undefined, timeoutMs)
       } finally {
         setSending(false)
       }

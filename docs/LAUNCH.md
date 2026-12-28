@@ -12,7 +12,9 @@ Work from top to bottom. Steps 1 to 3 can start before the domain is ready.
    npm run db:deploy
    ```
 
-Run that again before deploying any version with new files in `prisma/migrations`.
+Run that again **before** deploying any version with new files in `prisma/migrations`. The new version fails on the old tables.
+
+If the first tables were made by pasting SQL instead, run `npx prisma migrate resolve --applied 20261222000000_init` once first.
 
 Neon's free plan can only go back 6 hours. Use a paid plan, or export the data regularly, once real drivers depend on it.
 
@@ -30,6 +32,10 @@ Neon's free plan can only go back 6 hours. Use a paid plan, or export the data r
 | `CLERK_WEBHOOK_SIGNING_SECRET` | From step 4 |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | `/sign-in` |
 | `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | `/sign-up` |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Optional, for reminders. Run `npx web-push generate-vapid-keys` once and keep the pair |
+| `VAPID_SUBJECT` | Optional, for reminders. `mailto:` and a team address |
+| `CRON_SECRET` | Optional, for reminders. A long random text |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Optional, for reading screenshots. Set a monthly spending limit in the Claude Console |
 
 The build copies the `NEXT_PUBLIC_` values into the app, so deploy again after changing them.
 
@@ -45,13 +51,16 @@ Buy it, add it in Vercel under Settings > Domains, and set the DNS records shown
 2. Turn on Google and email verification code. Turn off password and phone.
 3. Google needs **your own** OAuth client in production; the shared one only works in development. Create it in Google Cloud, enter it in Clerk, and set its publishing status to "In production". Google may review the app name and logo, so start early. Email codes work without it.
 4. Add a webhook to `https://YOUR-DOMAIN/api/webhooks/clerk` for `user.created`, `user.updated` and `user.deleted`. Put its signing secret in Vercel and deploy again.
-5. Delete the secret key that was once shared over chat.
+5. Replace the secret key and the webhook signing secret that were once shared over chat and in a call. Put the new ones in Vercel and deploy again.
 
 ## 5. Check the live site
 
 - [ ] Sign up with Google, and with an email code. Try both languages.
 - [ ] Accept the note, finish setup, save a log, a cost and feedback.
 - [ ] Leave the phone locked for 5 minutes on an open form, then save. It should save without asking to sign in.
+- [ ] Turn on the reminder in Profile on an Android phone, leave the day unlogged, and get the notification that evening.
+- [ ] Fill in a log from a real screenshot of each driver app, and compare the numbers.
+- [ ] Share the weekly picture to WhatsApp.
 - [ ] Clerk's webhook page shows successful deliveries.
 - [ ] Delete that account in Profile. It is gone from Clerk and from the `users` table.
 - [ ] Mark team and test accounts (see the README) and open `/admin`.

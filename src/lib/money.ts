@@ -7,8 +7,17 @@ export function formatWholeNumber(value: number): string {
   return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 }
 
+// The space never breaks, so an amount always stays on one line.
 export function formatIdr(amount: number): string {
-  return `${amount < 0 ? '-' : ''}Rp ${formatWholeNumber(Math.abs(amount))}`
+  return `${amount < 0 ? '-' : ''}Rp\u00a0${formatWholeNumber(Math.abs(amount))}`
+}
+
+/** 142rb or 1,2jt (142k or 1.2m in English), for chart labels where the full amount does not fit. */
+export function formatShortIdr(amount: number, locale: 'id' | 'en'): string {
+  const [thousand, million, comma] = locale === 'id' ? ['rb', 'jt', ','] : ['k', 'm', '.']
+  const thousands = Math.round(amount / 1_000)
+  if (thousands < 1_000) return `${thousands}${thousand}`
+  return `${(Math.round(amount / 100_000) / 10).toString().replace('.', comma!)}${million}`
 }
 
 /** Reads a whole number as typed, with or without thousands separators ("28.450"). Null if it is not one. */

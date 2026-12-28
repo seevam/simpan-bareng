@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { getFormatter, getTranslations } from 'next-intl/server'
 import Link from 'next/link'
-import { categoryIcons, IconBadge } from '@/components/icons'
+import { categoryIcons, IconBadge, serviceIcons } from '@/components/icons'
 import { Screen } from '@/components/screen'
 import { addMonths, isMonth, monthOf, toDbDate, todayInJakarta } from '@/lib/dates'
 import { getDb } from '@/lib/db'
@@ -25,6 +25,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
   const fromFundIdr = expenses.reduce((sum, { savingsEntry }) => sum + (savingsEntry?.amountIdr ?? 0), 0)
 
   const t = await getTranslations('Expenses')
+  const service = await getTranslations('Service')
   const format = await getFormatter()
   const arrow = 'flex size-12 items-center justify-center rounded-full bg-white/15'
   return (
@@ -61,19 +62,23 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
         {t('add')}
       </Link>
       {expenses.length === 0 && <p className="text-muted">{t('empty')}</p>}
-      <ul className="grid gap-2">
+      <ul className="card divide-y divide-line py-0 empty:hidden">
         {expenses.map((expense) => (
           <li key={expense.id}>
-            <Link href={`/expenses/${expense.id}`} className="card flex items-center gap-3 py-3">
-              <IconBadge icon={categoryIcons[expense.category]} />
+            <Link href={`/expenses/${expense.id}`} className="flex items-center gap-3 py-3">
+              <IconBadge
+                icon={expense.serviceItem ? serviceIcons[expense.serviceItem] : categoryIcons[expense.category]}
+              />
               <span className="grid min-w-0 flex-1 gap-1">
                 <span className="flex items-baseline justify-between gap-3">
-                  <span className="min-w-0 font-semibold break-words">{expense.repairType ?? t(expense.category)}</span>
+                  <span className="min-w-0 font-semibold break-words">
+                    {expense.repairType ?? (expense.serviceItem ? service(expense.serviceItem) : t(expense.category))}
+                  </span>
                   <span className="font-bold whitespace-nowrap">{formatIdr(expense.amountIdr)}</span>
                 </span>
                 <span className="text-sm break-words text-muted">
                   {format.dateTime(expense.expenseDate, { dateStyle: 'medium' })}
-                  {expense.shopName && ` · ${expense.shopName}`}
+                  {expense.shopName && `, ${expense.shopName}`}
                 </span>
                 {expense.savingsEntry && (
                   <span className="text-sm font-semibold text-forest">

@@ -35,7 +35,10 @@ async function addDriver(clerkId: string, consentedAt: Date | null = new Date())
     data: {
       clerkId,
       consentedAt,
-      settings: { create: { bikeModel: 'Honda Beat', odometerKm: 0, goalIdr: 100_000 } },
+      consentVersion: 2,
+      settings: {
+        create: { bikeModel: 'Honda Beat', odometerKm: 0, odometerDate: new Date('2026-01-01'), goalIdr: 100_000 },
+      },
     },
   })
 }

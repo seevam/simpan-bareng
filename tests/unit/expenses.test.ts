@@ -6,6 +6,7 @@ const today = '2026-12-22'
 const good = {
   id: '0b0e8a52-5c1c-4d55-9d53-0d6b8a3e1f11',
   category: 'repair',
+  serviceItem: 'brake_pads',
   amountIdr: 50_000,
   expenseDate: today,
   fromFundIdr: 20_000,
@@ -31,6 +32,13 @@ describe('checkExpense', () => {
     })
   })
 
+  it('drops a service item from fuel, and refuses an unknown one', () => {
+    expect(checkExpense({ ...good, category: 'fuel', fromFundIdr: 0 }, today)).toMatchObject({
+      data: { serviceItem: null },
+    })
+    expect(checkExpense({ ...good, serviceItem: 'wings' }, today)).toEqual({ ok: false, fields: ['serviceItem'] })
+  })
+
   it.each([
     ['id', 'x'],
     ['category', 'insurance'],
@@ -50,7 +58,10 @@ describe('checkExpense', () => {
 
   it('keeps fuel and other costs out of the repair fund', () => {
     expect(checkExpense({ ...good, category: 'fuel' }, today)).toEqual({ ok: false, fields: ['fromFundIdr'] })
-    expect(checkExpense({ ...good, category: 'spare_part' }, today)).toMatchObject({ ok: true, data: { repairType: null } })
+    expect(checkExpense({ ...good, category: 'spare_part' }, today)).toMatchObject({
+      ok: true,
+      data: { repairType: null },
+    })
   })
 })
 
