@@ -1,4 +1,4 @@
-import { ShieldCheck, UserRound } from 'lucide-react'
+import { UserRound } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import Link from 'next/link'
 import { AppOpened } from './app-opened'
@@ -18,7 +18,7 @@ type Props = {
   wide?: boolean
 }
 
-/** Frame shared by every screen, with the line that must always be shown. On a laptop the menu moves to the side. */
+/** Frame shared by every screen. On a laptop the menu moves to the side. */
 export async function Screen({ title, intro, hero, children, center, nav, wide }: Props) {
   const t = await getTranslations('Common')
   // Every screen with the menu starts at the same left edge, so nothing jumps between them.
@@ -65,10 +65,6 @@ export async function Screen({ title, intro, hero, children, center, nav, wide }
         >
           {children}
         </main>
-        <footer className="mx-auto flex max-w-md items-center gap-2 px-4 py-2 text-sm font-semibold text-forest">
-          <ShieldCheck className="size-5 shrink-0" />
-          {t('notHoldingMoney')}
-        </footer>
       </div>
       {nav && (
         <>
