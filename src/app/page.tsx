@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Disc3, Droplet, IdCard, Landmark, MapPin, Motorbike, Wind } from 'lucide-react'
+import { ChevronDown, ChevronRight, Disc3, Droplet, Motorbike, Wind } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -204,48 +204,24 @@ export default async function LandingPage() {
           </div>
         </section>
 
-        <section className="border-y border-line bg-white">
-          <div className={`${wrap} grid gap-6 py-12 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-20`}>
-            <div className="grid gap-2">
-              <h2 className="landing-title">{t('safeTitle')}</h2>
-              <p className="lg:text-lg">{t('safe')}</p>
-            </div>
-            <ul className="divide-y divide-line">
-              {(
-                [
-                  ['noId', IdCard],
-                  ['noBank', Landmark],
-                  ['noLocation', MapPin],
-                ] as const
-              ).map(([label, Icon]) => (
-                <li key={label} className="flex items-center gap-4 py-4 text-lg font-bold">
-                  <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-canvas text-muted">
-                    <Icon className="size-6" />
-                    <span aria-hidden className="absolute h-0.5 w-12 -rotate-45 rounded-full bg-danger" />
-                  </span>
-                  {t(label)}
-                </li>
+        <section id="questions" className="border-t border-line bg-white">
+          <div className={`${wrap} grid gap-4 py-12 lg:grid-cols-[2fr_3fr] lg:gap-16 lg:py-20`}>
+            <h2 className="landing-title">{t('faqTitle')}</h2>
+            <div className="divide-y divide-line border-y border-line">
+              {questions.map((question) => (
+                <details key={question} className="group">
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-bold lg:text-lg [&::-webkit-details-marker]:hidden">
+                    {t(question)}
+                    <ChevronDown className="size-5 shrink-0 text-forest transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+                  </summary>
+                  <p className="pb-4 text-muted">
+                    {question === 'faqForgot'
+                      ? t('faqForgotAnswer', { days: LOG_BACKFILL_DAYS })
+                      : t(`${question}Answer`)}
+                  </p>
+                </details>
               ))}
-            </ul>
-          </div>
-        </section>
-
-        <section id="questions" className={`${wrap} grid gap-4 py-12 lg:grid-cols-[2fr_3fr] lg:gap-16 lg:py-20`}>
-          <h2 className="landing-title">{t('faqTitle')}</h2>
-          <div className="divide-y divide-line border-y border-line">
-            {questions.map((question) => (
-              <details key={question} className="group">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-bold lg:text-lg [&::-webkit-details-marker]:hidden">
-                  {t(question)}
-                  <ChevronDown className="size-5 shrink-0 text-forest transition-transform group-open:rotate-180 motion-reduce:transition-none" />
-                </summary>
-                <p className="pb-4 text-muted">
-                  {question === 'faqForgot'
-                    ? t('faqForgotAnswer', { days: LOG_BACKFILL_DAYS })
-                    : t(`${question}Answer`)}
-                </p>
-              </details>
-            ))}
+            </div>
           </div>
         </section>
       </main>

@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@/generated/prisma/client'
 import { toDbDate, type IsoDate } from '@/lib/dates'
 import type { DailyLogInput, SavingsEntryInput } from '@/lib/savings'
+import { awardDailyGears, getGears } from './gears'
 
 type Tx = Prisma.TransactionClient
 
@@ -42,11 +43,16 @@ export async function changeSavings(db: PrismaClient, userId: string, change: (t
   })
 }
 
-/** Creates or updates that day's log and its one linked saving. A saving of 0 removes the link. */
-export function saveDailyLog(db: PrismaClient, userId: string, day: IsoDate, input: DailyLogInput) {
-  return changeSavings(db, userId, async (tx) => {
+/**
+ * Creates or updates that day's log and its one linked saving. A saving of 0 removes the link.
+ * A new log also earns Gears, once per Jakarta day. Changing an old log does not.
+ */
+export async function saveDailyLog(db: PrismaClient, userId: string, day: IsoDate, input: DailyLogInput) {
+  let gears = { added: 0, total: 0 }
+  const saved = await changeSavings(db, userId, async (tx) => {
     const logDate = toDbDate(day)
     const values = { rides: input.rides, earningsIdr: input.earningsIdr }
+    const isNew = (await tx.dailyLog.count({ where: { userId, logDate } })) === 0
     const log = await tx.dailyLog.upsert({
       where: { userId_logDate: { userId, logDate } },
       create: { userId, logDate, ...values },
@@ -65,7 +71,11 @@ export function saveDailyLog(db: PrismaClient, userId: string, day: IsoDate, inp
       })
       await tx.event.create({ data: { userId, name: 'savings_added' } })
     }
+
+    const added = isNew ? await awardDailyGears(tx, userId) : 0
+    gears = { added, total: (await getGears(tx, userId)).total }
   })
+  return { ...saved, gears }
 }
 
 /** Records money added or used by hand. Sending the same id again changes that entry. */

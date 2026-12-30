@@ -53,7 +53,11 @@ afterAll(() => db.$disconnect())
 
 describe('daily log', () => {
   it('never double-counts when repeated or edited', async () => {
-    expect(await (await saveLog(36_000)).json()).toEqual({ balanceIdr: 36_000, goalReached: false })
+    expect(await (await saveLog(36_000)).json()).toEqual({
+      balanceIdr: 36_000,
+      goalReached: false,
+      gears: { added: 5, total: 5 },
+    })
     await saveLog(36_000)
     expect(await balance()).toBe(36_000)
     await saveLog(45_000, today, 15)
@@ -159,7 +163,7 @@ describe('money added or used by hand', () => {
 describe('goal', () => {
   it('is announced when crossed, not on every save after', async () => {
     await record('add', 90_000)
-    expect(await (await saveLog(10_000)).json()).toEqual({ balanceIdr: 100_000, goalReached: true })
+    expect(await (await saveLog(10_000)).json()).toMatchObject({ balanceIdr: 100_000, goalReached: true })
     expect(await (await saveLog(20_000)).json()).toMatchObject({ goalReached: false })
     expect(await countEvents('goal_reached')).toBe(1)
   })

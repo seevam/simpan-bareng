@@ -60,6 +60,12 @@ enum ServiceItem {
   @@map("service_item")
 }
 
+enum GearReason {
+  daily_log
+
+  @@map("gear_reason")
+}
+
 model User {
   id             String    @id @default(uuid()) @db.Uuid
   clerkId        String    @unique @map("clerk_id")
@@ -81,6 +87,7 @@ model User {
   events            Event[]
   servicePlans      ServicePlan[]
   pushSubscriptions PushSubscription[]
+  gearAwards        GearAward[]
 
   @@map("users")
 }
@@ -170,6 +177,22 @@ model ServicePlan {
 
   @@id([userId, item])
   @@map("service_plans")
+}
+
+/// Gears a driver earned. The balance is always added up from these and never stored.
+model GearAward {
+  id        String     @id @default(uuid()) @db.Uuid
+  userId    String     @map("user_id") @db.Uuid
+  amount    Int
+  reason    GearReason
+  /// The Jakarta day they were earned, which can be later than the day that was logged.
+  awardedOn DateTime   @map("awarded_on") @db.Date
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, reason, awardedOn])
+  @@map("gear_awards")
 }
 
 /// One browser that agreed to notifications.

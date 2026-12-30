@@ -1,4 +1,4 @@
-import { CircleHelp, Flag, Gauge, Megaphone, NotebookPen, PiggyBank, ShieldCheck, Trash2 } from 'lucide-react'
+import { CircleHelp, Flag, Gauge, Megaphone, NotebookPen, PiggyBank, Trash2 } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { redirect } from 'next/navigation'
 import { ConsentActions } from '@/components/consent-actions'
@@ -49,7 +49,6 @@ const consentParts = [
   { part: 'what', icon: NotebookPen },
   { part: 'why', icon: CircleHelp },
   { part: 'share', icon: Megaphone },
-  { part: 'not', icon: ShieldCheck },
   { part: 'delete', icon: Trash2 },
 ] as const
 

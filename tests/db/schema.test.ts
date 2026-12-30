@@ -103,6 +103,8 @@ describe('schema', () => {
     await db.feedback.create({ data: { userId, rating: 5 } })
     await db.event.create({ data: { userId, name: 'app_opened' } })
 
+    await db.gearAward.create({ data: { userId, amount: 5, reason: 'daily_log', awardedOn: new Date('2026-12-30') } })
+
     await db.user.delete({ where: { id: userId } })
 
     const left = await Promise.all([
@@ -112,7 +114,8 @@ describe('schema', () => {
       db.driverSettings.count(),
       db.feedback.count(),
       db.event.count(),
+      db.gearAward.count(),
     ])
-    expect(left).toEqual([0, 0, 0, 0, 0, 0])
+    expect(left).toEqual([0, 0, 0, 0, 0, 0, 0])
   })
 })

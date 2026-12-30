@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from 'next-intl/server'
 import Link from 'next/link'
 import { FreshDay } from '@/components/fresh-day'
 import { FundSummary } from '@/components/fund-summary'
+import { GearsCard } from '@/components/gears-card'
 import { GoalForecast } from '@/components/goal-forecast'
 import { serviceIcons } from '@/components/icons'
 import { Route, Stop } from '@/components/route'
@@ -14,6 +15,7 @@ import { getDb } from '@/lib/db'
 import { formatIdr, formatWholeNumber } from '@/lib/money'
 import { getBike } from '@/server/bike'
 import { getDashboard } from '@/server/dashboard'
+import { getGears } from '@/server/gears'
 import { getBestDay, getForecast } from '@/server/report'
 import { requireDriver } from '@/server/session'
 
@@ -21,10 +23,11 @@ export default async function HomePage() {
   const { id: userId, name, settings } = await requireDriver()
   const today = todayInJakarta()
   const db = getDb()
-  const [{ balanceIdr, goalIdr, hasLogged, loggedToday, week }, bike, bestDay] = await Promise.all([
+  const [{ balanceIdr, goalIdr, hasLogged, loggedToday, week }, bike, bestDay, gears] = await Promise.all([
     getDashboard(db, userId, settings.goalIdr, today),
     getBike(db, userId, settings, today),
     getBestDay(db, userId, today),
+    getGears(db, userId, today),
   ])
   const forecast = await getForecast(db, userId, goalIdr - balanceIdr, today)
   const day = week.days.find(({ date }) => date === today)!
@@ -80,6 +83,7 @@ export default async function HomePage() {
       <FreshDay today={today} />
       <Columns>
         <div className="grid gap-5 lg:gap-8">
+          <GearsCard {...gears} />
           {balanceIdr >= goalIdr && (
             <Link href="/savings" className="card flex items-center gap-3 border-gold bg-gold-soft font-bold">
               <PartyPopper className="size-6 shrink-0 text-gold-dark" />

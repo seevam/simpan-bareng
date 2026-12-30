@@ -56,6 +56,8 @@ Buy it, add it in Vercel under Settings > Domains, and set the DNS records shown
 ## 5. Check the live site
 
 - [ ] Sign up with Google, and with an email code. Try both languages.
+- [ ] On a phone set to English, choose ID. Every page and the sign-in box stay in Indonesian after a refresh and a new sign-in.
+- [ ] Save the first log of the day and get 5 Gears. Saving again adds none.
 - [ ] Accept the note, finish setup, save a log, a cost and feedback.
 - [ ] Leave the phone locked for 5 minutes on an open form, then save. It should save without asking to sign in.
 - [ ] Turn on the reminder in Profile on an Android phone, leave the day unlogged, and get the notification that evening.
