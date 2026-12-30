@@ -15,7 +15,7 @@ const GOAL = 100_000
 const today = '2026-12-30'
 let userId: string
 
-const addUser = (clerkId: string) => db.user.create({ data: { clerkId, consentedAt: new Date() } })
+const addUser = (clerkId: string) => db.user.create({ data: { clerkId, consentedAt: new Date(), consentVersion: 2 } })
 const log = (day: string, earningsIdr: number, owner = userId) =>
   db.dailyLog.create({ data: { userId: owner, logDate: toDbDate(day), rides: 10, earningsIdr } })
 const spend = (day: string, amountIdr: number, owner = userId) =>
@@ -39,10 +39,12 @@ describe('dashboard', () => {
         start: '2026-12-28',
         end: '2027-01-03',
         hasRecords: false,
-        loggedDays: [],
+        days: expect.toSatisfy((days: { logged: boolean }[]) => days.length === 7 && days.every((d) => !d.logged)),
         rides: 0,
         earningsIdr: 0,
         bikeCostsIdr: 0,
+        keptIdr: 0,
+        setAsideIdr: 0,
         costSharePercent: null,
       },
     })
@@ -60,7 +62,7 @@ describe('dashboard', () => {
     expect(await getDashboard(db, userId, GOAL, today)).toMatchObject({
       hasLogged: true,
       loggedToday: false,
-      week: { rides: 20, earningsIdr: 400_000, bikeCostsIdr: 100_000, costSharePercent: 25 },
+      week: { rides: 20, earningsIdr: 400_000, bikeCostsIdr: 100_000, keptIdr: 300_000, costSharePercent: 25 },
     })
   })
 
@@ -75,7 +77,9 @@ describe('dashboard', () => {
 
   it('shows the balance against the goal, and whether today is logged', async () => {
     await log(today, 0)
-    expect((await getDashboard(db, userId, GOAL, today)).week.loggedDays).toEqual([today])
+    expect((await getDashboard(db, userId, GOAL, today)).week.days.filter((d) => d.logged)).toMatchObject([
+      { date: today },
+    ])
     await db.savingsEntry.create({ data: { userId, entryDate: toDbDate(today), type: 'add', amountIdr: 45_000 } })
     expect(await getDashboard(db, userId, GOAL, today)).toMatchObject({
       balanceIdr: 45_000,
@@ -96,7 +100,9 @@ describe('dashboard', () => {
     expect((await GET()).status).toBe(401)
     session.clerkId = 'budi'
     expect((await GET()).status).toBe(409)
-    await db.driverSettings.create({ data: { userId, bikeModel: 'Beat', odometerKm: 0, goalIdr: GOAL } })
+    await db.driverSettings.create({
+      data: { userId, bikeModel: 'Beat', odometerKm: 0, odometerDate: new Date('2026-01-01'), goalIdr: GOAL },
+    })
     expect(await (await GET()).json()).toMatchObject({ goalIdr: GOAL, balanceIdr: 0 })
   })
 })

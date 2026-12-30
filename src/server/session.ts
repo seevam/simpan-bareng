@@ -2,6 +2,7 @@ import 'server-only'
 import { cache } from 'react'
 import { auth } from '@clerk/nextjs/server'
 import { notFound, redirect } from 'next/navigation'
+import { hasConsented } from '@/lib/consent'
 import { getDb } from '@/lib/db'
 import { syncFromClerk } from './clerk'
 
@@ -23,7 +24,7 @@ export async function requireUser() {
 /** For pages: signed in, consented and set up, or sent to the step that is missing. */
 export async function requireDriver() {
   const user = await requireUser()
-  if (!user.consentedAt || !user.settings) redirect('/setup')
+  if (!hasConsented(user) || !user.settings) redirect('/setup')
   return { ...user, settings: user.settings }
 }
 

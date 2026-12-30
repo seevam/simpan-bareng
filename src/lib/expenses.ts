@@ -1,5 +1,6 @@
 import { asRecord, cleanText, isUuid, wholeNumber } from './check'
 import { canRecordFor, todayInJakarta, type IsoDate } from './dates'
+import { serviceItems, type ServiceItem } from './service'
 import { MAX_ODOMETER_KM } from './settings'
 
 export const expenseCategories = ['repair', 'spare_part', 'routine_service', 'fuel', 'other'] as const
@@ -24,6 +25,8 @@ export type ExpenseInput = {
   expenseDate: IsoDate
   /** How much of the amount came from the repair fund. */
   fromFundIdr: number
+  /** Which regular part was replaced. Restarts its reminder. */
+  serviceItem: ServiceItem | null
   repairType: string | null
   shopName: string | null
   odometerKm: number | null
@@ -44,6 +47,9 @@ export function checkExpense(
   // Only a repair has a repair type; drop one left over from changing the category.
   const repairType = category === 'repair' ? cleanText(raw.repairType) : ''
 
+  // Fuel and other costs are not work on the bike.
+  const serviceItem = canUseFund(category as ExpenseCategory) ? (raw.serviceItem ?? null) : null
+
   const fields: ExpenseField[] = []
   if (!isUuid(id)) fields.push('id')
   const knownCategory = expenseCategories.includes(category as ExpenseCategory)
@@ -51,8 +57,10 @@ export function checkExpense(
   const goodAmount = wholeNumber(amountIdr, 1, MAX_EXPENSE_IDR)
   if (!goodAmount) fields.push('amountIdr')
   if (!canRecordFor(expenseDate, today)) fields.push('expenseDate')
-  const fundLimit = knownCategory && !canUseFund(category as ExpenseCategory) ? 0 : goodAmount ? amountIdr : MAX_EXPENSE_IDR
+  const fundLimit =
+    knownCategory && !canUseFund(category as ExpenseCategory) ? 0 : goodAmount ? amountIdr : MAX_EXPENSE_IDR
   if (!wholeNumber(fromFundIdr, 0, fundLimit)) fields.push('fromFundIdr')
+  if (serviceItem !== null && !serviceItems.includes(serviceItem as ServiceItem)) fields.push('serviceItem')
   if (repairType.length > MAX_SHORT_TEXT) fields.push('repairType')
   if (shopName.length > MAX_SHORT_TEXT) fields.push('shopName')
   if (odometerKm !== null && !wholeNumber(odometerKm, 0, MAX_ODOMETER_KM)) fields.push('odometerKm')
@@ -67,6 +75,7 @@ export function checkExpense(
       amountIdr,
       expenseDate,
       fromFundIdr,
+      serviceItem,
       repairType: repairType || null,
       shopName: shopName || null,
       odometerKm,

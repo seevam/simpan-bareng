@@ -3,9 +3,9 @@ import { DEFAULT_PER_RIDE_IDR, formatIdr, MAX_IDR, parseIdr, parseWholeNumber, s
 
 describe('money', () => {
   it('formats rupiah with dots', () => {
-    expect(formatIdr(0)).toBe('Rp 0')
-    expect(formatIdr(36_000)).toBe('Rp 36.000')
-    expect(formatIdr(-1_250_000)).toBe('-Rp 1.250.000')
+    expect(formatIdr(0)).toBe('Rp\u00a00')
+    expect(formatIdr(36_000)).toBe('Rp\u00a036.000')
+    expect(formatIdr(-1_250_000)).toBe('-Rp\u00a01.250.000')
   })
 
   it.each([

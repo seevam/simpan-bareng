@@ -15,7 +15,7 @@ export function BikeArt({
         alt=""
         fill
         priority
-        sizes="(max-width: 448px) 100vw, 448px"
+        sizes="(max-width: 640px) 100vw, 640px"
         className="mask-t-from-75% mask-b-from-70% object-cover sm:mask-x-from-85%"
       />
     </div>

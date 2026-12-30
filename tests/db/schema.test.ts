@@ -58,21 +58,21 @@ describe('schema', () => {
     const log = await newLog()
     const expense = await newExpense()
     const base = { userId, entryDate: day, amountIdr: 1_000 }
-    await expect(
-      db.savingsEntry.create({ data: { ...base, type: 'use', dailyLogId: log.id } }),
-    ).rejects.toThrow(/daily_log_adds_check/)
-    await expect(
-      db.savingsEntry.create({ data: { ...base, type: 'add', expenseId: expense.id } }),
-    ).rejects.toThrow(/expense_uses_check/)
+    await expect(db.savingsEntry.create({ data: { ...base, type: 'use', dailyLogId: log.id } })).rejects.toThrow(
+      /daily_log_adds_check/,
+    )
+    await expect(db.savingsEntry.create({ data: { ...base, type: 'add', expenseId: expense.id } })).rejects.toThrow(
+      /expense_uses_check/,
+    )
   })
 
   it('rejects impossible amounts', async () => {
     await expect(
       db.savingsEntry.create({ data: { userId, entryDate: day, type: 'add', amountIdr: 0 } }),
     ).rejects.toThrow(/amount_check/)
-    await expect(
-      db.dailyLog.create({ data: { userId, logDate: day, rides: -1, earningsIdr: 0 } }),
-    ).rejects.toThrow(/rides_check/)
+    await expect(db.dailyLog.create({ data: { userId, logDate: day, rides: -1, earningsIdr: 0 } })).rejects.toThrow(
+      /rides_check/,
+    )
     await expect(db.feedback.create({ data: { userId, rating: 6 } })).rejects.toThrow(/rating_check/)
   })
 
@@ -92,10 +92,18 @@ describe('schema', () => {
       data: { userId, entryDate: day, type: 'add', amountIdr: 36_000, dailyLogId: log.id },
     })
     await db.driverSettings.create({
-      data: { userId, bikeModel: 'Honda Beat', odometerKm: 28_450, goalIdr: 1_000_000 },
+      data: {
+        userId,
+        bikeModel: 'Honda Beat',
+        odometerKm: 28_450,
+        odometerDate: new Date('2026-01-01'),
+        goalIdr: 1_000_000,
+      },
     })
     await db.feedback.create({ data: { userId, rating: 5 } })
     await db.event.create({ data: { userId, name: 'app_opened' } })
+
+    await db.gearAward.create({ data: { userId, amount: 5, reason: 'daily_log', awardedOn: new Date('2026-12-30') } })
 
     await db.user.delete({ where: { id: userId } })
 
@@ -106,7 +114,8 @@ describe('schema', () => {
       db.driverSettings.count(),
       db.feedback.count(),
       db.event.count(),
+      db.gearAward.count(),
     ])
-    expect(left).toEqual([0, 0, 0, 0, 0, 0])
+    expect(left).toEqual([0, 0, 0, 0, 0, 0, 0])
   })
 })

@@ -6,13 +6,15 @@ import { useState, useTransition, type FormEvent } from 'react'
 import { monthOf, type IsoDate } from '@/lib/dates'
 import { canUseFund, checkExpense, expenseCategories, type ExpenseField, type ExpenseInput } from '@/lib/expenses'
 import { formatIdr, formatWholeNumber, parseIdr, parseWholeNumber } from '@/lib/money'
+import { itemsFor, type ServiceItem } from '@/lib/service'
+import type { BikeType } from '@/lib/settings'
 import { newId } from '@/lib/new-id'
 import { useFreshDay } from '@/lib/use-fresh-day'
 import { generalFailure, useSend, type GeneralFailure } from '@/lib/use-send'
 import { DateField } from './date-field'
 import { useReady } from '@/lib/use-ready'
 import { Field } from './field'
-import { categoryIcons } from './icons'
+import { categoryIcons, serviceIcons } from './icons'
 import { SubmitArea } from './submit-area'
 
 type Props = {
@@ -20,14 +22,20 @@ type Props = {
   /** What this expense can take from the fund: the balance, plus what it already took. */
   availableIdr: number
   saved?: ExpenseInput
+  /** For a new cost opened from elsewhere in the app. */
+  start?: { category?: ExpenseInput['category']; serviceItem?: ServiceItem; expenseDate?: IsoDate }
+  bikeType: BikeType
+  /** What other drivers usually paid, for the services where enough of them recorded it. */
+  prices: Partial<Record<ServiceItem, { low: number; high: number; drivers: number }>>
 }
 
 const detailFields = ['repairType', 'shopName', 'odometerKm', 'note'] as const
 
 /** Give this a `key` of today, so a page left open overnight starts again on the new day. */
-export function ExpenseForm({ today, availableIdr, saved }: Props) {
+export function ExpenseForm({ today, availableIdr, saved, start, bikeType, prices }: Props) {
   const t = useTranslations('Expenses')
   const errors = useTranslations('Errors')
+  const service = useTranslations('Service')
   const ready = useReady()
   const router = useRouter()
   const { sending, send } = useSend()
@@ -35,9 +43,10 @@ export function ExpenseForm({ today, availableIdr, saved }: Props) {
   // One id for the life of the form: trying again after a lost answer changes that same expense.
   const [id] = useState(() => saved?.id ?? newId())
   const [values, setValues] = useState({
-    category: saved?.category ?? 'repair',
+    category: saved?.category ?? start?.category ?? 'repair',
     amountIdr: saved ? formatWholeNumber(saved.amountIdr) : '',
-    expenseDate: saved?.expenseDate ?? today,
+    expenseDate: saved?.expenseDate ?? start?.expenseDate ?? today,
+    serviceItem: saved?.serviceItem ?? start?.serviceItem ?? null,
     fromFundIdr: saved?.fromFundIdr ? formatWholeNumber(saved.fromFundIdr) : '',
     repairType: saved?.repairType ?? '',
     shopName: saved?.shopName ?? '',
@@ -51,6 +60,7 @@ export function ExpenseForm({ today, availableIdr, saved }: Props) {
   useFreshDay(today, dirty)
 
   const amount = parseIdr(values.amountIdr)
+  const price = canUseFund(values.category) && values.serviceItem ? prices[values.serviceItem] : undefined
   const showFund = canUseFund(values.category) && availableIdr > 0
   const mostFromFund = Math.min(availableIdr, amount ?? 0)
 
@@ -138,8 +148,37 @@ export function ExpenseForm({ today, availableIdr, saved }: Props) {
           })}
         </div>
       </fieldset>
+      {canUseFund(values.category) && (
+        <fieldset className="grid gap-1.5">
+          <legend className="font-bold">{t('serviceItem')}</legend>
+          <p className="text-sm text-muted">{t('serviceItemHint')}</p>
+          <div className="mt-1.5 grid grid-cols-2 gap-2">
+            {/* An item saved before the bike type changed stays visible. */}
+            {[...new Set([...itemsFor(bikeType), ...(saved?.serviceItem ? [saved.serviceItem] : [])])].map((item) => {
+              const Icon = serviceIcons[item]
+              const chosen = values.serviceItem === item
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  disabled={!ready}
+                  aria-pressed={chosen}
+                  onClick={() => change('serviceItem', chosen ? null : item)}
+                  className="choice text-left aria-pressed:border-forest aria-pressed:bg-forest-soft aria-pressed:text-forest"
+                >
+                  <Icon className="size-5 shrink-0" />
+                  {service(item)}
+                </button>
+              )
+            })}
+          </div>
+        </fieldset>
+      )}
       <Field
         id="amountIdr"
+        hint={
+          price && service('price', { low: formatIdr(price.low), high: formatIdr(price.high), drivers: price.drivers })
+        }
         label={t('amountIdr')}
         error={fieldErrors.amountIdr}
         prefix="Rp"

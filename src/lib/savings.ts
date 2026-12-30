@@ -22,7 +22,9 @@ export function checkDailyLog(input: unknown): Checked<DailyLogInput> {
   if (!wholeNumber(rides, 0, MAX_RIDES)) fields.push('rides')
   if (!wholeNumber(earningsIdr, 0, MAX_EARNINGS_IDR)) fields.push('earningsIdr')
   if (!wholeNumber(savingIdr, 0, MAX_IDR)) fields.push('savingIdr')
-  return fields.length > 0 ? { ok: false, fields } : { ok: true, data: { rides, earningsIdr, savingIdr } as DailyLogInput }
+  return fields.length > 0
+    ? { ok: false, fields }
+    : { ok: true, data: { rides, earningsIdr, savingIdr } as DailyLogInput }
 }
 
 export function checkSavingsEntry(input: unknown, today: IsoDate = todayInJakarta()): Checked<SavingsEntryInput> {

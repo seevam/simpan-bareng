@@ -15,6 +15,9 @@
   --color-muted: #5d6b64;
   --color-line: #e2e8e4;
   --color-danger: #9f1239;
+  /* Chart colours, checked together for colour blindness. */
+  --color-kept: #1f7a4d;
+  --color-cost: #f59e0b;
 }
 
 body {
@@ -31,12 +34,62 @@ body {
   outline-color: var(--color-lime);
 }
 
+html {
+  scroll-padding-top: 1rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-forest);
+}
+
+/* The one authored movement: the bike rides to its new place after a log is saved. */
+@keyframes ride {
+  from {
+    --road: 0%;
+  }
+}
+@property --road {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
 @layer components {
+  .road-ride {
+    animation: ride 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .road-ride {
+      animation: none;
+    }
+  }
+  .section-title {
+    @apply text-lg leading-snug font-extrabold text-forest;
+  }
+  .landing-title {
+    @apply text-2xl leading-tight font-extrabold text-balance text-forest lg:text-4xl;
+  }
+  .link {
+    @apply inline-flex min-h-11 items-center gap-1 font-bold text-forest underline underline-offset-4;
+  }
+
   .btn {
     @apply flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl px-4 text-center font-bold transition-transform active:scale-[0.98] disabled:opacity-60 motion-reduce:transition-none;
   }
   .btn-primary {
     @apply bg-forest text-white;
+  }
+  .btn-lime {
+    @apply bg-lime text-forest;
+  }
+  .btn-glass {
+    @apply bg-white/15 text-white;
   }
   .btn-quiet {
     @apply bg-forest-soft text-forest;

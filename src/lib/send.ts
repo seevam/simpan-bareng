@@ -12,14 +12,14 @@ export type RenewSession = () => Promise<string | null>
 /** Long enough for a slow mobile connection, short enough that the driver is not left waiting. */
 const TIMEOUT_MS = 15_000
 
-async function sendOnce(method: string, path: string, body?: unknown): Promise<SendResult> {
+async function sendOnce(method: string, path: string, body: unknown, timeoutMs: number): Promise<SendResult> {
   let response: Response
   try {
     response = await fetch(path, {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     })
   } catch {
     return { ok: false, reason: 'connection' }
@@ -47,8 +47,9 @@ export async function send(
   path: string,
   body?: unknown,
   renewTimeoutMs = TIMEOUT_MS,
+  timeoutMs = TIMEOUT_MS,
 ): Promise<SendResult> {
-  const first = await sendOnce(method, path, body)
+  const first = await sendOnce(method, path, body, timeoutMs)
   if (first.ok || first.reason !== 'signedOut') return first
 
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -63,5 +64,5 @@ export async function send(
   } finally {
     clearTimeout(timer)
   }
-  return sendOnce(method, path, body)
+  return sendOnce(method, path, body, timeoutMs)
 }

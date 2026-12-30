@@ -1,5 +1,19 @@
-import { CalendarCheck, Cog, Ellipsis, Fuel, Wrench, type LucideIcon } from 'lucide-react'
+import {
+  CalendarCheck,
+  Cog,
+  Disc3,
+  Droplet,
+  Droplets,
+  Ellipsis,
+  Fuel,
+  Infinity as Belt,
+  Wind,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react'
 import type { ExpenseInput } from '@/lib/expenses'
+import type { ServiceItem } from '@/lib/service'
 
 export const categoryIcons: Record<ExpenseInput['category'], LucideIcon> = {
   repair: Wrench,
@@ -7,6 +21,15 @@ export const categoryIcons: Record<ExpenseInput['category'], LucideIcon> = {
   routine_service: CalendarCheck,
   fuel: Fuel,
   other: Ellipsis,
+}
+
+export const serviceIcons: Record<ServiceItem, LucideIcon> = {
+  engine_oil: Droplet,
+  gear_oil: Droplets,
+  spark_plug: Zap,
+  air_filter: Wind,
+  brake_pads: Disc3,
+  v_belt: Belt,
 }
 
 /** An icon on a soft square, for lists. It only decorates; the text beside it carries the meaning. */

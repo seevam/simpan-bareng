@@ -17,3 +17,8 @@ it('never uses banking words for savings', () => {
   const banned = /deposit|withdraw|setor|tarik (tunai|dana|uang)/i
   expect([...flatten(id), ...flatten(en)].filter(([, text]) => banned.test(text))).toEqual([])
 })
+
+it('never mentions ID cards, bank accounts or location', () => {
+  const banned = /\b(ktp|id card|identity|bank|rekening|lokasi\w*|location|gps)\b/i
+  expect([...flatten(id), ...flatten(en)].filter(([, text]) => banned.test(text))).toEqual([])
+})

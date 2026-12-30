@@ -42,7 +42,11 @@ export function DeleteRecord({ path, question, next }: Props) {
 
   if (!asking) {
     return (
-      <button type="button" className="min-h-11 text-sm font-semibold text-danger underline" onClick={() => setAsking(true)}>
+      <button
+        type="button"
+        className="min-h-11 text-sm font-semibold text-danger underline"
+        onClick={() => setAsking(true)}
+      >
         {t('delete')}
       </button>
     )

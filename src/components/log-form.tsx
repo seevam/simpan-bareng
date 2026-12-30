@@ -1,35 +1,42 @@
 'use client'
 
-import { Check, CircleCheck, PartyPopper } from 'lucide-react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { Check, CircleCheck, Fuel, PartyPopper } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useOptimistic, useState, useTransition, type FormEvent } from 'react'
-import { addDays, toDbDate, type IsoDate } from '@/lib/dates'
+import { addDays, type IsoDate } from '@/lib/dates'
 import { formatIdr, formatWholeNumber, parseIdr, parseWholeNumber, suggestedSaving } from '@/lib/money'
 import { checkDailyLog, MAX_RIDES, type DailyLogInput } from '@/lib/savings'
 import { useFreshDay } from '@/lib/use-fresh-day'
 import { generalFailure, useSend, type GeneralFailure } from '@/lib/use-send'
 import { Field, QuickAmounts } from './field'
 import { FundSummary } from './fund-summary'
+import { GearsCard } from './gears-card'
+import { ReminderToggle } from './reminder-toggle'
+import { ScreenshotReader } from './screenshot-reader'
 import { SubmitArea } from './submit-area'
+
+/** A day the driver can choose, with its name already in their language. */
+type Day = { date: IsoDate; logged: boolean; weekday: string; written: string }
 
 type Props = {
   day: IsoDate
   today: IsoDate
-  /** The days the driver can choose, and whether each has a log. */
-  days: { date: IsoDate; logged: boolean }[]
+  days: Day[]
   saved?: DailyLogInput
   perRideIdr: number
   goalIdr: number
+  canReadScreenshots: boolean
+  /** Null when reminders are not set up. */
+  pushKey: string | null
 }
 
 /** Give this a `key` of the day, so choosing another day starts a fresh form. */
-export function LogForm({ day, today, days, saved, perRideIdr, goalIdr }: Props) {
+export function LogForm({ day, today, days, saved, perRideIdr, goalIdr, canReadScreenshots, pushKey }: Props) {
   const t = useTranslations('Log')
   const common = useTranslations('Common')
   const errors = useTranslations('Errors')
-  const format = useFormatter()
   const router = useRouter()
   const { sending, send } = useSend()
   // Shows the chosen day at once, while its log is still loading.
@@ -45,7 +52,12 @@ export function LogForm({ day, today, days, saved, perRideIdr, goalIdr }: Props)
   const [dirty, setDirty] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [failure, setFailure] = useState<GeneralFailure | 'check' | null>(null)
-  const [done, setDone] = useState<{ savingIdr: number; balanceIdr: number; goalReached: boolean } | null>(null)
+  const [done, setDone] = useState<{
+    savingIdr: number
+    balanceIdr: number
+    goalReached: boolean
+    gears: { added: number; total: number }
+  } | null>(null)
   useFreshDay(today, dirty)
 
   const rideCount = parseWholeNumber(rides)
@@ -85,6 +97,7 @@ export function LogForm({ day, today, days, saved, perRideIdr, goalIdr }: Props)
         savingIdr: checked.data.savingIdr,
         balanceIdr: Number(result.data.balanceIdr),
         goalReached: result.data.goalReached === true,
+        gears: result.data.gears as { added: number; total: number },
       })
       router.refresh()
     } else if (result.reason === 'invalid') {
@@ -106,8 +119,7 @@ export function LogForm({ day, today, days, saved, perRideIdr, goalIdr }: Props)
     setFailure('check')
   }
 
-  function dayLabel({ date, logged }: { date: IsoDate; logged: boolean }) {
-    const written = format.dateTime(toDbDate(date), { weekday: 'long', day: 'numeric', month: 'short' })
+  function dayLabel({ date, logged, written }: Day) {
     const label =
       date === today
         ? t('today', { date: written })
@@ -119,28 +131,42 @@ export function LogForm({ day, today, days, saved, perRideIdr, goalIdr }: Props)
 
   if (done) {
     return (
-      <section className="card grid gap-4" role="status">
-        <div className="grid justify-items-center gap-2 text-center">
-          <CircleCheck className="size-16 text-forest" />
-          <h2 className="text-2xl font-extrabold text-forest">{t('doneTitle')}</h2>
-          <p>{done.savingIdr > 0 ? t('doneSet', { amount: formatIdr(done.savingIdr) }) : t('doneNone')}</p>
-        </div>
-        <div className="rounded-2xl bg-forest p-4 text-white">
-          <FundSummary balanceIdr={done.balanceIdr} goalIdr={goalIdr} />
-        </div>
-        {done.goalReached && (
-          <p className="flex items-center justify-center gap-2 font-bold text-forest">
-            <PartyPopper className="size-6 text-gold-dark" />
-            {t('goalReached')}
-          </p>
-        )}
-        <Link href="/savings" className="btn btn-primary">
-          {t(done.goalReached ? 'toNextGoal' : 'toSavings')}
-        </Link>
-        <button type="button" className="btn btn-quiet" onClick={() => setDone(null)}>
-          {t('edit')}
-        </button>
-      </section>
+      <>
+        <section className="card grid gap-4" role="status">
+          <div className="grid justify-items-center gap-2 text-center">
+            <CircleCheck className="size-16 text-forest" />
+            <h2 className="text-2xl font-extrabold text-forest">{t('doneTitle')}</h2>
+            <p>{done.savingIdr > 0 ? t('doneSet', { amount: formatIdr(done.savingIdr) }) : t('doneNone')}</p>
+          </div>
+          <div className="rounded-2xl bg-forest p-4 text-white">
+            <FundSummary ride balanceIdr={done.balanceIdr} goalIdr={goalIdr} />
+          </div>
+          {done.gears.added > 0 && <GearsCard {...done.gears} />}
+          {done.goalReached && (
+            <p className="flex items-center justify-center gap-2 font-bold text-forest">
+              <PartyPopper className="size-6 text-gold-dark" />
+              {t('goalReached')}
+            </p>
+          )}
+          {done.goalReached ? (
+            <Link href="/savings" className="btn btn-primary">
+              {t('toNextGoal')}
+            </Link>
+          ) : (
+            <Link href={`/expenses/new?category=fuel&date=${day}`} className="btn btn-primary">
+              <Fuel className="size-5" />
+              {t('addFuel')}
+            </Link>
+          )}
+          <Link href="/home" className="btn btn-quiet">
+            {t('toHome')}
+          </Link>
+          <button type="button" className="link justify-self-center" onClick={() => setDone(null)}>
+            {t('edit')}
+          </button>
+        </section>
+        {pushKey && <ReminderToggle onlyOffer publicKey={pushKey} />}
+      </>
     )
   }
 
@@ -148,7 +174,7 @@ export function LogForm({ day, today, days, saved, perRideIdr, goalIdr }: Props)
     <form onSubmit={submit} noValidate className="grid gap-5">
       <fieldset className="grid gap-1.5" aria-describedby="day-chosen">
         <legend className="font-bold">{t('day')}</legend>
-        <div className="mt-1.5 grid grid-cols-8 gap-1">
+        <div className="mt-1.5 grid grid-cols-4 gap-1.5">
           {days.toReversed().map((option) => (
             <button
               key={option.date}
@@ -158,20 +184,29 @@ export function LogForm({ day, today, days, saved, perRideIdr, goalIdr }: Props)
               onClick={() => chooseDay(option.date)}
               className="grid min-h-16 content-center justify-items-center rounded-xl border-2 border-line bg-white text-xs text-muted aria-pressed:border-forest aria-pressed:bg-forest aria-pressed:text-white"
             >
-              {format.dateTime(toDbDate(option.date), { weekday: 'short' })}
+              {option.weekday}
               <span className="text-base font-extrabold">{Number(option.date.slice(8))}</span>
               {option.logged ? <Check className="size-3.5" strokeWidth={4} /> : <span className="h-3.5" />}
             </button>
           ))}
         </div>
         <p id="day-chosen" className="text-sm font-semibold text-forest">
-          {dayLabel(days.find(({ date }) => date === chosenDay) ?? { date: chosenDay, logged: false })}
+          {dayLabel(days.find(({ date }) => date === chosenDay)!)}
         </p>
         <p role="status" className="text-sm text-muted empty:hidden">
           {moving && common('loading')}
         </p>
         {fieldErrors.date && <p className="text-sm text-danger">{fieldErrors.date}</p>}
       </fieldset>
+      {canReadScreenshots && (
+        <ScreenshotReader
+          onFound={(found) => {
+            const { rides: foundRides, earningsIdr } = found
+            if (foundRides !== null) edit('rides', () => setRides(formatWholeNumber(foundRides)))
+            if (earningsIdr !== null) edit('earningsIdr', () => setEarnings(formatWholeNumber(earningsIdr)))
+          }}
+        />
+      )}
       <Field
         id="rides"
         label={t('rides')}

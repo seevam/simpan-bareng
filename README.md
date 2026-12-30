@@ -27,6 +27,13 @@ In the [Clerk dashboard](https://dashboard.clerk.com):
 2. Copy the development API keys into `.env`.
 3. Once the app has a public address, add a webhook to `/api/webhooks/clerk` for `user.created`, `user.updated` and `user.deleted`, and set its signing secret. Sign-up works locally without it.
 
+### Optional features
+
+Both stay hidden until their variables in `.env.example` are set.
+
+- **Evening reminders** need the `VAPID_` keys and `CRON_SECRET`. Vercel calls `/api/cron/reminders` once a day, between 20:00 and 21:00 in Jakarta.
+- **Filling in the log from a screenshot** needs `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL`. A driver can read 5 pictures a day.
+
 ### Team accounts
 
 Sign up in the app first, then run SQL on the database. `clerk_id` is the user ID in the Clerk dashboard.
@@ -50,11 +57,14 @@ npm run build
 
 ## Conventions
 
-- Every page calls `requireUser` or `requireDriver`, and every API handler uses `withUser` or `withConsent`. `src/proxy.ts` only reads the session; it protects nothing.
+- Every page calls `requireUser` or `requireDriver`, and every API handler uses `withUser`, `withConsent` or `withDriver`. `src/proxy.ts` only reads the session; it protects nothing.
 - The user always comes from the session, never from the request body.
 - Send changes from the browser with `useSend`, and keep what the driver typed when it fails.
 - Money is whole rupiah in integers. Format and parse it with `src/lib/money.ts`.
 - Dates are Asia/Jakarta days written `YYYY-MM-DD`. Use `src/lib/dates.ts`, never `new Date()` arithmetic.
 - The savings balance is calculated from `savings_entries`, never stored. Every write to that table goes through `changeSavings` in `src/server/savings.ts`, which locks the driver and rejects a balance below zero.
 - All text lives in `messages/id.json` and `messages/en.json`. Say "recorded" or "set aside", never "deposit" or "withdraw".
+- The odometer between readings is an estimate: the last reading plus rides times the driver's own distance per ride. Say "about" wherever it is shown.
+- When the consent note changes in meaning, raise `CONSENT_VERSION` in `src/lib/consent.ts`. Every driver is then asked again.
+- Service prices are shown only when at least 5 drivers recorded one. Do not lower that: it keeps them anonymous.
 - Migrations contain CHECK constraints that Prisma does not know about. Read the generated SQL before committing it.

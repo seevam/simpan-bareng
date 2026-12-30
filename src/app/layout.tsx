@@ -11,13 +11,14 @@ export const viewport: Viewport = { themeColor: '#0f3d2e' }
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Meta')
-  return { title: t('title'), description: t('description'), icons: '/favicon.svg' }
+  return { title: t('title'), description: t('description'), icons: '/favicon.svg', other: { google: 'notranslate' } }
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale()
   return (
-    <html lang={locale} className={jakarta.variable}>
+    // The app has its own languages. A browser that translates it too shows English after choosing Indonesian.
+    <html lang={locale} translate="no" className={jakarta.variable}>
       <body className="font-sans antialiased">
         <AuthProvider locale={locale}>
           <NextIntlClientProvider>{children}</NextIntlClientProvider>

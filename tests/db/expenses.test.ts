@@ -39,7 +39,10 @@ beforeEach(async () => {
       data: {
         clerkId,
         consentedAt: new Date(),
-        settings: { create: { bikeModel: 'Honda Beat', odometerKm: 0, goalIdr: 1_000_000 } },
+        consentVersion: 2,
+        settings: {
+          create: { bikeModel: 'Honda Beat', odometerKm: 0, odometerDate: new Date('2026-01-01'), goalIdr: 1_000_000 },
+        },
       },
     })
   }
@@ -148,7 +151,9 @@ describe('access', () => {
     await add({ fromFundIdr: 30_000 }, id)
     session.clerkId = 'sari'
     expect((await list()).expenses).toEqual([])
-    expect([(await edit(id, {})).status, (await remove(id)).status, (await add({}, id)).status]).toEqual([404, 404, 404])
+    expect([(await edit(id, {})).status, (await remove(id)).status, (await add({}, id)).status]).toEqual([
+      404, 404, 404,
+    ])
     session.clerkId = 'budi'
     expect(await list()).toMatchObject({ expenses: [{ amountIdr: 80_000, fromFundIdr: 30_000 }] })
   })
